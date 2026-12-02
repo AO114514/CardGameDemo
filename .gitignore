@@ -70,6 +70,6 @@ GEMINI.md
 QWEN.md
 copilot-instructions.md
 
-# AGENTS.md is the shared project rule file and must remain tracked.
-!AGENTS.md
+# AGENTS.md is the shared project rule file and mustn't remain tracked.
+AGENTS.md
 
