@@ -38,3 +38,38 @@ crashlytics-build.properties
 *.aab
 *.unitypackage
 
+# Local AI and vibe-coding assistants
+.agent/
+.agents/
+.ai/
+.amazonq/
+.aider*
+.claude/
+.cline/
+.codex/
+.continue/
+.cody/
+.cursor/
+.gemini/
+.qwen/
+.roo/
+.tabnine/
+.vibe/
+.windsurf/
+.github/copilot-instructions.md
+.clinerules
+.cursorrules
+.cursorignore
+.rooignore
+.windsurfrules
+AGENTS.local.md
+AGENTS.override.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+QWEN.md
+copilot-instructions.md
+
+# AGENTS.md is the shared project rule file and must remain tracked.
+!AGENTS.md
+
