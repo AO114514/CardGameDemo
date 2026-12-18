@@ -1,0 +1,5 @@
+{
+    "name": "ReverseCards.Core",
+    "rootNamespace": "ReverseCards.Core",
+    "noEngineReferences": true
+}
