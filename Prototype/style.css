@@ -103,11 +103,28 @@ button:disabled {
   color:#9d8bc2;
 }
 
+.brand p .brand-subtitle {color:#f3c879;}
+
 .top-actions {
   display:flex;
   align-items:center;
   gap:10px;
 }
+
+.language-control {position:relative;z-index:20;}
+.language-toggle {display:grid;place-items:center;padding:10px;width:46px;height:43px;}
+.globe-icon {width:23px;height:23px;border:2px solid currentColor;border-radius:50%;position:relative;display:block;}
+.globe-icon::before {content:"";position:absolute;inset:-2px 5px;border:2px solid currentColor;border-radius:50%;}
+.globe-icon::after {content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid currentColor;transform:translateY(-50%);}
+.language-options {position:absolute;right:0;top:calc(100% + 9px);min-width:145px;padding:5px;background:#352c4e;border:2px solid #aa98c6;border-radius:11px;box-shadow:0 5px 0 #151529;}
+.language-options[hidden] {display:none;}
+.language-options button {display:block;width:100%;border:0;border-radius:6px;background:none;color:#fff5df;padding:10px 12px;text-align:left;white-space:nowrap;font-weight:700;}
+.language-options button:hover,.language-options button[aria-pressed="true"] {background:#665183;color:#ffe3a5;}
+.language-options button[aria-pressed="true"]::after {content:"✓";float:right;margin-left:12px;}
+:lang(en) .order-panel strong {font-size:20px;}
+:lang(en) .order-range {font-size:clamp(12px,1.25vw,17px);}
+:lang(en) .brand h1 {letter-spacing:.02em;}
+:lang(en) .reverse-burst strong {font-size:clamp(35px,6vw,78px);letter-spacing:.025em;}
 
 .round-label {
   color:#e6daf5;
@@ -1349,6 +1366,15 @@ button:disabled {
   .top-actions {
     gap:5px;
   }
+  .topbar {flex-wrap:wrap;}
+  .top-actions {margin-left:auto;}
+  .language-toggle {width:34px;height:32px;padding:5px;}
+  .globe-icon {width:19px;height:19px;}
+  .globe-icon::before {inset:-2px 4px;}
+  :lang(en) .order-panel strong {font-size:16px;}
+  :lang(en) .order-panel {gap:5px;}
+  :lang(en) .order-range {font-size:11px;}
+  :lang(en) .tutorial-options small {white-space:normal;}
   .round-label {
     display:none;
   }

@@ -10,57 +10,66 @@
 <body>
   <main class="game-shell">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark" aria-hidden="true">♠<span>♥</span></div><div><h1>三人反转牌</h1><p>REVERSE CARDS <span>·</span> PvE 原型</p></div></div>
+      <div class="brand"><div class="brand-mark" aria-hidden="true">♠<span>♥</span></div><div><h1 data-i18n="title">三人反转牌</h1><p>REVERSE CARDS <span>·</span> <span class="brand-subtitle" data-i18n="subtitle">PvE 原型</span></p></div></div>
       <div class="top-actions">
         <span class="round-label" id="round">第 1 回合</span>
-        <button class="plain-button" id="help">玩法</button>
-        <button class="plain-button" id="restart">重新开局</button>
+        <button class="plain-button" id="help" data-i18n="help">玩法</button>
+        <div class="language-control">
+          <button class="plain-button language-toggle" id="language-toggle" type="button" aria-expanded="false" aria-controls="language-options" data-i18n-label="language"><span class="globe-icon" aria-hidden="true"></span></button>
+          <div id="language-options" class="language-options" hidden>
+            <button type="button" data-language="zh-CN" lang="zh-CN">简体中文</button>
+            <button type="button" data-language="en" lang="en">English</button>
+            <button type="button" data-language="ja" lang="ja">日本語</button>
+          </div>
+        </div>
+        <button class="plain-button" id="restart" data-i18n="restart">重新开局</button>
       </div>
     </header>
 
-    <section class="table" aria-label="三人牌桌">
+    <section class="table" aria-label="三人牌桌" data-i18n-label="table">
       <div class="table-decoration" aria-hidden="true"><span>♠</span><span>♥</span><span>♣</span><span>♦</span></div>
       <div class="table-grid">
-        <section class="opponent player-panel left-player" id="player-1" aria-label="左侧 AI"></section>
+        <section class="opponent player-panel left-player" id="player-1" data-i18n-label="leftAI" aria-label="左侧 AI"></section>
         <section class="center-panel">
           <div class="order-panel" id="order-panel">
-            <div class="order-icon" aria-hidden="true">↻</div><div><div class="eyebrow">全局牌序</div><strong id="order-label">正序</strong></div>
+            <div class="order-icon" aria-hidden="true">↻</div><div><div class="eyebrow" data-i18n="order">全局牌序</div><strong id="order-label">正序</strong></div>
             <div class="order-range" id="order-range">2 &lt; 3 &lt; … &lt; A</div>
           </div>
           <div class="piles">
-            <div class="pile-group"><div id="draw-pile" class="pile draw-pile" aria-hidden="true"><span>✦</span></div><div class="pile-label">摸牌堆 <b id="draw-count">39</b></div></div>
-            <div class="pile-group"><div class="pile discard-pile" id="discard-pile"></div><div class="pile-label">弃牌堆 <b id="discard-count">0</b></div></div>
+            <div class="pile-group"><div id="draw-pile" class="pile draw-pile" aria-hidden="true"><span>✦</span></div><div class="pile-label"><span data-i18n="drawPile">摸牌堆</span> <b id="draw-count">39</b></div></div>
+            <div class="pile-group"><div class="pile discard-pile" id="discard-pile"></div><div class="pile-label"><span data-i18n="discardPile">弃牌堆</span> <b id="discard-count">0</b></div></div>
           </div>
           <div class="turn-status" aria-live="polite"><div id="turn-text">准备开局</div><p id="hint">正在发牌…</p></div>
-          <div class="skip-meter"><span>连续跳过</span><div id="skip-dots"></div><strong id="skip-count">0/2</strong></div>
+          <div class="skip-meter"><span data-i18n="consecutiveSkips">连续跳过</span><div id="skip-dots"></div><strong id="skip-count">0/2</strong></div>
         </section>
-        <section class="opponent player-panel right-player" id="player-2" aria-label="右侧 AI"></section>
-        <section class="human player-panel" id="player-0" aria-label="你的牌区"></section>
+        <section class="opponent player-panel right-player" id="player-2" data-i18n-label="rightAI" aria-label="右侧 AI"></section>
+        <section class="human player-panel" id="player-0" data-i18n-label="yourArea" aria-label="你的牌区"></section>
       </div>
-      <div id="reversal" class="reversal" hidden aria-live="assertive"><div class="reverse-burst"><span class="reverse-symbol">↻</span><strong>全局反转！</strong><span id="reverse-message"></span></div></div>
+      <div id="reversal" class="reversal" hidden aria-live="assertive"><div class="reverse-burst"><span class="reverse-symbol">↻</span><strong data-i18n="reversal">全局反转！</strong><span id="reverse-message"></span></div></div>
       <div id="effect-layer" class="effect-layer" aria-hidden="true"></div>
     </section>
 
     <footer class="bottom-bar">
       <div class="activity" aria-live="polite"><span class="activity-icon">●</span><span id="last-event">牌局已准备。</span></div>
-      <div class="legend"><span><i class="legend-line green"></i>可上阵</span><span><i class="legend-line orange"></i>可攻击</span><span>·</span><span id="removed-count">移出 0 张</span></div>
+      <div class="legend"><span><i class="legend-line green"></i><span data-i18n="canDeploy">可上阵</span></span><span><i class="legend-line orange"></i><span data-i18n="canAttack">可攻击</span></span><span>·</span><span id="removed-count">移出 0 张</span></div>
     </footer>
   </main>
   <dialog id="help-dialog" class="game-dialog tutorial-dialog" aria-labelledby="tutorial-title">
-    <div class="tutorial-top"><span>♠　玩法说明</span><button id="close-help" class="tutorial-close" aria-label="关闭玩法说明">×</button></div>
+    <div class="tutorial-top"><span data-i18n="tutorialHeading">♠　玩法说明</span><button id="close-help" class="tutorial-close" data-i18n-label="closeTutorial" aria-label="关闭玩法说明">×</button></div>
     <section class="tutorial-page" aria-live="polite">
       <h2 id="tutorial-title"></h2>
       <p id="tutorial-intro" class="tutorial-intro"></p>
       <div id="tutorial-illustration" class="tutorial-stage"></div>
       <div id="tutorial-note" class="tutorial-note"></div>
     </section>
-    <nav class="tutorial-navigation" aria-label="教程翻页">
-      <button id="tutorial-prev" class="plain-button tutorial-prev">上一页</button>
+    <nav class="tutorial-navigation" data-i18n-label="tutorialNav" aria-label="教程翻页">
+      <button id="tutorial-prev" class="plain-button tutorial-prev" data-i18n="previous">上一页</button>
       <div class="tutorial-progress"><div id="tutorial-dots" class="tutorial-dots"></div><span id="tutorial-count"></span></div>
       <button id="tutorial-next" class="primary-button">下一页</button>
     </nav>
   </dialog>
-  <dialog id="result-dialog" class="game-dialog result-dialog"><div class="dialog-icon" id="result-icon">🏆</div><h2 id="result-title"></h2><p id="result-text"></p><div class="dialog-actions"><button class="plain-button" id="close-result">查看牌桌</button><button class="primary-button" id="play-again">再来一局</button></div></dialog>
+  <dialog id="result-dialog" class="game-dialog result-dialog"><div class="dialog-icon" id="result-icon">🏆</div><h2 id="result-title"></h2><p id="result-text"></p><div class="dialog-actions"><button class="plain-button" id="close-result" data-i18n="viewTable">查看牌桌</button><button class="primary-button" id="play-again" data-i18n="playAgain">再来一局</button></div></dialog>
+  <script src="i18n.js"></script>
   <script src="rules.js"></script>
   <script src="game.js"></script>
   <script src="tutorial.js"></script>

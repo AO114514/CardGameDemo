@@ -4,6 +4,17 @@ const R = require('./rules');
 const deck = R.makeDeck();
 const card = id => deck[id];
 
+{
+  const hand = [card(53), card(12), card(26), card(0), card(7), card(52), card(13)];
+  const original = hand.map(c => c.id);
+  assert.deepEqual(R.sortHand(hand).map(c => c.id), [0,13,26,7,12,52,53]);
+  assert.deepEqual(hand.map(c => c.id), original);
+  const state = R.createGame(42);
+  const before = R.sortHand(state.players[0].hand).map(c => c.id);
+  state.reverse = true;
+  assert.deepEqual(R.sortHand(state.players[0].hand).map(c => c.id), before);
+}
+
 function fixture() {
   const state = R.createGame(1);
   state.deck = []; state.discard = []; state.removed = [];

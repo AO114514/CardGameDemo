@@ -12,6 +12,11 @@
     return deck.concat([52, 53].map(id => ({id, suit: '★', rank: 'JOKER', value: -1, color: 'joker', joker: true})));
   }
 
+  // 手牌展示固定使用正序，Joker 置于末尾，同点数按实体编号稳定排列。
+  function sortHand(cards) {
+    return [...cards].sort((a, b) => (a.joker ? 13 : a.value) - (b.joker ? 13 : b.value) || a.id - b.id);
+  }
+
   function seededRandom(seed) {
     let value = seed >>> 0;
     return () => {
@@ -176,7 +181,7 @@
     return best;
   }
 
-  const api = {makeDeck, seededRandom, createGame, activePlayers, canAttack, triggersReverse,
+  const api = {makeDeck, sortHand, seededRandom, createGame, activePlayers, canAttack, triggersReverse,
     wouldDeadlock, legalActions, sameAction, beginTurn, applyAction, observe, chooseAI};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CardRules = api;
