@@ -1,0 +1,6 @@
+{
+    "name": "ReverseCards.Application",
+    "rootNamespace": "ReverseCards.Application",
+    "references": ["ReverseCards.Core", "ReverseCards.AI"],
+    "noEngineReferences": true
+}

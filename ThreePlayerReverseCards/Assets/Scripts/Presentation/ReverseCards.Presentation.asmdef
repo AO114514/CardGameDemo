@@ -1,0 +1,5 @@
+{
+    "name": "ReverseCards.Presentation",
+    "rootNamespace": "ReverseCards.Presentation",
+    "references": ["ReverseCards.Core", "ReverseCards.AI", "ReverseCards.Application", "UnityEngine.UI"]
+}

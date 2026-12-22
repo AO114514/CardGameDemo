@@ -64,11 +64,11 @@ Unity 2022.3 是 LTS 系列。开发期间应固定使用 `2022.3.62f3`，不要
 
 ## 场景规划
 
-当前只有模板生成的 `Assets/Scenes/SampleScene.unity`。开始开发时建议：
+第四阶段已将模板场景整理为 `Assets/Scenes/Game.unity`：
 
-1. 将其重命名为 `Game.unity`，保留原 `.meta` GUID。
+1. 已通过 Unity 资源管理接口重命名，保留原 `.meta` GUID。
 2. 首个 Demo 暂时只维护这一张场景。
-3. 在 Build Settings 中确认 `Game.unity` 是第 0 个启用场景。
+3. `Game.unity` 是 Build Settings 中第 0 个启用场景。
 4. 等需要主菜单或全局初始化时，再增加 `Bootstrap.unity`。
 
 ## 包管理建议
@@ -106,9 +106,7 @@ Unity 2022.3 是 LTS 系列。开发期间应固定使用 `2022.3.62f3`，不要
 
 ## 下一步工程工作
 
-1. 在 Unity 内将 `SampleScene` 重命名为 `Game`。
-2. 创建主 Canvas、EventSystem 和三人桌面灰盒布局。
-3. 建立 `Assets/Scripts/Core` 和 `Assets/Tests/EditMode`。
-4. 先实现不依赖 `UnityEngine` 的卡牌数据、游戏状态和规则测试。
-5. 规则核心通过测试后，再接入 CardView、按钮和动画。
+纯 C# 规则核心、AI 策略、主 Canvas、EventSystem、三人桌面灰盒布局及基础对局交互已经完成。打开 `Game.unity` 后即可进入 Play Mode 体验真人与两名 AI 的完整对局。
+
+下一步按制作手册第五阶段制作正式 CardView 等 Prefab，并基于规则领域事件接入动画、音效和美术资源，继续维护 EditMode 与 PlayMode 测试。
 

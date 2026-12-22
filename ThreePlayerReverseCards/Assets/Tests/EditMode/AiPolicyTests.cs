@@ -71,34 +71,93 @@ namespace ReverseCards.Core.Tests
             Assert.That(GameRules.ApplyAction(state, action).State.IsEnded, Is.False);
         }
 
-        /// <summary>验证反转带来的后续合法攻击机会能提高行动评分。</summary>
+        /// <summary>验证反转后原先难以被攻击的己方场牌成为安全目标时，反转更受青睐。</summary>
         [Test]
         public void NormalPolicyValuesUsefulReversal()
         {
             Card attacker = CreateCard(Suit.Hearts, Rank.Eight);
             Card equal = CreateCard(Suit.Spades, Rank.Eight);
             GameState state = CreateState(CreatePlayer(PlayerId.Human, new[] { CreateJoker() },
-                    new[] { equal, CreateCard(Suit.Clubs, Rank.Three), CreateCard(Suit.Spades, Rank.King) }),
-                CreatePlayer(PlayerId.Left, field: new[] { attacker, CreateCard(Suit.Hearts, Rank.Two) }),
-                CreatePlayer(PlayerId.Right, new[] { CreateJoker(true) }), current: PlayerId.Left);
+                    new[] { equal, CreateCard(Suit.Clubs, Rank.Three), CreateCard(Suit.Spades, Rank.Four) }),
+                CreatePlayer(PlayerId.Left, new[] { CreateCard(Suit.Clubs, Rank.Ace) }, new[] { attacker, CreateCard(Suit.Hearts, Rank.Queen) }),
+                CreatePlayer(PlayerId.Right, new[] { CreateJoker(true) }, new[] { CreateCard(Suit.Spades, Rank.Five) }), current: PlayerId.Left);
             var selected = new HeuristicAiPolicy(AiDifficulty.Normal, 5).ChooseAction(GameRules.GetObservation(state, PlayerId.Left));
             Assert.That(selected, Is.TypeOf<AttackAction>());
             Assert.That(((AttackAction)selected).TargetCardId, Is.EqualTo(equal.Id));
         }
 
-        /// <summary>验证普通难度倾向于部署能够主动攻击公开目标的手牌。</summary>
+        /// <summary>验证普通难度优先部署能引诱多张对手场牌主动攻击的安全目标。</summary>
         [Test]
-        public void NormalPolicyDeploysCardWithFutureAttack()
+        public void NormalPolicyOffersAnAttractiveTarget()
         {
-            Card good = CreateCard(Suit.Hearts, Rank.King);
-            Card poor = CreateCard(Suit.Hearts, Rank.Two);
+            Card strong = CreateCard(Suit.Hearts, Rank.King);
+            Card weak = CreateCard(Suit.Hearts, Rank.Two);
             GameState state = CreateState(CreatePlayer(PlayerId.Human, new[] { CreateJoker() },
                     new[] { CreateCard(Suit.Spades, Rank.Seven), CreateCard(Suit.Clubs, Rank.Eight) }),
-                CreatePlayer(PlayerId.Left, new[] { good, poor }),
+                CreatePlayer(PlayerId.Left, new[] { strong, weak }),
                 CreatePlayer(PlayerId.Right, new[] { CreateJoker(true) }), current: PlayerId.Left);
             var chosen = new HeuristicAiPolicy(AiDifficulty.Normal, 23).ChooseAction(GameRules.GetObservation(state, PlayerId.Left));
             Assert.That(chosen, Is.TypeOf<DeployAction>());
-            Assert.That(((DeployAction)chosen).CardId, Is.EqualTo(good.Id));
+            Assert.That(((DeployAction)chosen).CardId, Is.EqualTo(weak.Id));
+        }
+
+        /// <summary>验证反序时弱牌的变化同步改变可吸引攻击的上阵选择。</summary>
+        [Test]
+        public void NormalPolicyOffersWeakCardInReversedOrder()
+        {
+            Card high = CreateCard(Suit.Hearts, Rank.King);
+            Card low = CreateCard(Suit.Hearts, Rank.Two);
+            GameState state = CreateState(CreatePlayer(PlayerId.Human, new[] { CreateJoker() },
+                    new[] { CreateCard(Suit.Spades, Rank.Seven), CreateCard(Suit.Clubs, Rank.Eight) }),
+                CreatePlayer(PlayerId.Left, new[] { high, low }),
+                CreatePlayer(PlayerId.Right, new[] { CreateJoker(true) }), current: PlayerId.Left, order: OrderDirection.Descending);
+            var chosen = new HeuristicAiPolicy(AiDifficulty.Normal, 23).ChooseAction(GameRules.GetObservation(state, PlayerId.Left));
+            Assert.That(chosen, Is.TypeOf<DeployAction>());
+            Assert.That(((DeployAction)chosen).CardId, Is.EqualTo(high.Id));
+        }
+
+        /// <summary>验证对手没有其他安全攻击目标时，其主动攻击己方的机会得到更高评价。</summary>
+        [Test]
+        public void NormalPolicyPrefersBaitWithoutCompetingTarget()
+        {
+            Card red = CreateCard(Suit.Hearts, Rank.Two);
+            Card black = CreateCard(Suit.Clubs, Rank.Two);
+            GameState state = CreateState(CreatePlayer(PlayerId.Human, new[] { CreateJoker() },
+                    new[] { CreateCard(Suit.Spades, Rank.Six) }),
+                CreatePlayer(PlayerId.Left, new[] { red, black }),
+                CreatePlayer(PlayerId.Right, new[] { CreateJoker(true) }, new[] { CreateCard(Suit.Hearts, Rank.Ten) }),
+                current: PlayerId.Left);
+            var chosen = new HeuristicAiPolicy(AiDifficulty.Normal, 23).ChooseAction(GameRules.GetObservation(state, PlayerId.Left));
+            Assert.That(chosen, Is.TypeOf<DeployAction>());
+            Assert.That(((DeployAction)chosen).CardId, Is.EqualTo(red.Id));
+        }
+
+        /// <summary>验证不会把弱牌上阵给只剩一张牌的对手直接清空，存在安全上阵时选择后者。</summary>
+        [Test]
+        public void NormalPolicyDoesNotOfferOpponentSoloVictory()
+        {
+            Card bait = CreateCard(Suit.Hearts, Rank.Two);
+            Card safe = CreateCard(Suit.Clubs, Rank.Two);
+            GameState state = CreateState(CreatePlayer(PlayerId.Human, field: new[] { CreateCard(Suit.Spades, Rank.King) }),
+                CreatePlayer(PlayerId.Left, new[] { bait, safe }),
+                CreatePlayer(PlayerId.Right, new[] { CreateJoker() }), current: PlayerId.Left);
+            var chosen = new HeuristicAiPolicy(AiDifficulty.Normal, 23).ChooseAction(GameRules.GetObservation(state, PlayerId.Left));
+            Assert.That(chosen, Is.TypeOf<DeployAction>());
+            Assert.That(((DeployAction)chosen).CardId, Is.EqualTo(safe.Id));
+        }
+
+        /// <summary>验证己方只剩一张手牌时，可以向只剩一张场牌的对手提供共同胜利机会。</summary>
+        [Test]
+        public void NormalPolicyOffersSharedVictory()
+        {
+            Card bait = CreateCard(Suit.Hearts, Rank.Two);
+            GameState state = CreateState(CreatePlayer(PlayerId.Human, field: new[] { CreateCard(Suit.Spades, Rank.King) }),
+                CreatePlayer(PlayerId.Left, new[] { bait }), CreatePlayer(PlayerId.Right, new[] { CreateJoker() }), current: PlayerId.Left);
+            var chosen = new HeuristicAiPolicy(AiDifficulty.Normal, 23).ChooseAction(GameRules.GetObservation(state, PlayerId.Left));
+            Assert.That(chosen, Is.TypeOf<DeployAction>());
+            GameState next = GameRules.ApplyAction(state, chosen).State;
+            Assert.That(next.GetPlayer(PlayerId.Left).TotalCardCount, Is.EqualTo(1));
+            Assert.That(CardRules.CanAttack(next.GetPlayer(PlayerId.Human).Field[0], bait, next.Order), Is.True);
         }
 
         /// <summary>验证对手隐藏手牌变化时，只要公开信息一致，固定种子的 AI 决策保持一致。</summary>

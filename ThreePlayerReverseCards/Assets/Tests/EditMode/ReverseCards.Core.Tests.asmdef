@@ -1,7 +1,7 @@
 {
     "name": "ReverseCards.Core.Tests",
     "rootNamespace": "ReverseCards.Core.Tests",
-    "references": ["ReverseCards.Core", "ReverseCards.AI"],
+    "references": ["ReverseCards.Core", "ReverseCards.AI", "ReverseCards.Application"],
     "includePlatforms": ["Editor"],
     "optionalUnityReferences": ["TestAssemblies"],
     "noEngineReferences": true

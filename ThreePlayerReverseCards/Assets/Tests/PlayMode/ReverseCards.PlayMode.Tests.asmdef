@@ -1,0 +1,6 @@
+{
+    "name": "ReverseCards.PlayMode.Tests",
+    "rootNamespace": "ReverseCards.PlayMode.Tests",
+    "references": ["ReverseCards.Core", "ReverseCards.AI", "ReverseCards.Presentation", "UnityEngine.UI"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}
