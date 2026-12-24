@@ -106,7 +106,7 @@ namespace ReverseCards.PlayMode.Tests
             copy.Render(null, false, false, false, true);
             Assert.That(copy.IsFaceDown, Is.True);
             Assert.That(copy.GetComponentInChildren<Text>().text, Is.Empty);
-            Assert.That(copy.Button.image.sprite, Is.Not.Null);
+            Assert.That(copy.Button.image.sprite, Is.SameAs(PrototypeArtCatalog.Get("Cards/back")));
             Object.Destroy(copy.gameObject);
 
             controller.SetFastMode(false);
@@ -148,6 +148,86 @@ namespace ReverseCards.PlayMode.Tests
             Assert.That(controller.State.GetPlayer(PlayerId.Human).FieldCount, Is.Zero);
         }
 
+#if UNITY_EDITOR
+        /// <summary>逐项核对原型目录与实际导入的精灵，防止资源缺失或键名错配。</summary>
+        [Test]
+        public void CatalogMatchesImportedSprites()
+        {
+            const string root = "Assets/Art/PrototypeExtracted";
+            string[] ids = UnityEditor.AssetDatabase.FindAssets("t:Texture2D", new[] { root });
+            Assert.That(ids.Length, Is.EqualTo(88));
+            foreach (string id in ids)
+            {
+                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(id);
+                string key = path.Substring(root.Length + 1, path.Length - root.Length - 5);
+                Sprite imported = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                Assert.That(imported, Is.Not.Null, path);
+                Assert.That(PrototypeArtCatalog.Get(key), Is.SameAs(imported), key);
+            }
+        }
+#endif
+
+        /// <summary>验证实际牌桌及三语九页玩法说明使用对应的原型素材，并且翻页不改变对局。</summary>
+        /// <returns>逐页检查图示与对局状态的测试流程。</returns>
+        [UnityTest]
+        public IEnumerator PrototypeArtworkAndIllustratedHelp()
+        {
+            yield return SceneManager.LoadSceneAsync("Game");
+            yield return null;
+            var controller = Object.FindObjectOfType<GreyboxGameController>();
+            controller.SetFastMode(true);
+            int seed = Enumerable.Range(0, 100).First(value => GameFactory.CreateGame(value).CurrentPlayerId == PlayerId.Human);
+            controller.StartMatch(seed);
+            yield return WaitForHumanOrEnd(controller);
+            Assert.That(GameObject.Find("BoardFrame").GetComponent<Image>().sprite, Is.SameAs(PrototypeArtCatalog.Get("Backgrounds/table")));
+            Card card = controller.State.GetPlayer(PlayerId.Human).Hand[0];
+            Assert.That(FindButton($"Hand_{card.Id.Value}").image.sprite, Is.SameAs(PrototypeArtCatalog.CardFace(card)));
+            GameState before = controller.State;
+            string[] diagrams = { "Avatars/fox", "Cards/back", "Cards/hearts_8", "Cards/spades_K", "UI/order_normal", "Cards/joker", "Avatars/fox", "Cards/hearts_3", "UI/slot_empty" };
+            CaptureArtPreview("Board");
+            int originalLanguage = PrototypeLocale.Current;
+            try
+            {
+                for (int language = 0; language < 3; language++)
+                {
+                    FindButton("Language").onClick.Invoke();
+                    FindButton($"Language_{language}").onClick.Invoke();
+                    Assert.That(PrototypeLocale.Current, Is.EqualTo(language));
+                    FindButton("Help").onClick.Invoke();
+                    for (int page = 1; page <= diagrams.Length; page++)
+                    {
+                        yield return null;
+                        var illustration = GameObject.Find("TutorialIllustration");
+                        Assert.That(illustration, Is.Not.Null);
+                        Assert.That(illustration.GetComponentsInChildren<Image>().Select(image => image.sprite),
+                            Does.Contain(PrototypeArtCatalog.Get(diagrams[page - 1])));
+                        Assert.That(GameObject.Find("HelpText").GetComponent<Text>().text,
+                            Does.Contain(PrototypeLocale.Text($"t{page}Title")));
+                        Assert.That(GameObject.Find("HelpNote").GetComponent<Text>().text,
+                            Is.EqualTo(PrototypeLocale.Text($"t{page}Note")));
+                        Assert.That(controller.State, Is.SameAs(before));
+                        CaptureArtPreview($"Help-{language}-{page}");
+                        FindButton("HelpNext").onClick.Invoke();
+                    }
+                    Assert.That(GameObject.Find("TutorialIllustration"), Is.Null);
+                }
+            }
+            finally
+            {
+                PrototypeLocale.Select(originalLanguage);
+            }
+        }
+
+        /// <summary>显式指定预览参数时，将实际界面离屏渲染到构建目录，供批处理后核对排版。</summary>
+        /// <param name="name">标识界面和语言页码的文件名。</param>
+        private static void CaptureArtPreview(string name)
+        {
+            if (!System.Environment.GetCommandLineArgs().Contains("-artPreview")) return;
+            string folder = System.IO.Path.Combine(Application.dataPath, "../../Builds/ArtPreview");
+            System.IO.Directory.CreateDirectory(folder);
+            CapturePreview(System.IO.Path.Combine(folder, name + ".png"));
+        }
+
         /// <summary>验证启动菜单、制作人员、继续当前对局及正常 AI 等待期间暂停。</summary>
         /// <returns>实际界面操作和计时验证协程。</returns>
         [UnityTest]
@@ -173,6 +253,25 @@ namespace ReverseCards.PlayMode.Tests
             Assert.That(controller.State,Is.SameAs(current)); Assert.That(controller.CanHumanAct,Is.True);
             FindButton("Language").onClick.Invoke(); FindButton("Language_1").onClick.Invoke();
             Assert.That(GameObject.Find("Title").GetComponent<Text>().text,Is.EqualTo("Reverse Cards")); Assert.That(controller.State,Is.SameAs(current));
+            FindButton("Settings").onClick.Invoke();
+            Assert.That(GameObject.Find("SettingsPanel/Heading").GetComponent<Text>().text, Is.EqualTo("Settings"));
+            Assert.That(FindButton("Quit").GetComponentInChildren<Text>().text, Is.EqualTo("Quit game"));
+            Assert.That(FindButton("CloseSettings").GetComponentInChildren<Text>().text, Is.EqualTo("Close"));
+            Assert.That(FindButton("Difficulty").GetComponentInChildren<Text>().text, Is.EqualTo("AI: Normal (next game)"));
+            Assert.That(FindButton("Speed").GetComponentInChildren<Text>().text, Is.EqualTo("Speed: Fast"));
+            CaptureArtPreview("Settings-English");
+            FindButton("Difficulty").onClick.Invoke();
+            Assert.That(FindButton("Difficulty").GetComponentInChildren<Text>().text, Is.EqualTo("AI: Easy (next game)"));
+            FindButton("Language").onClick.Invoke(); FindButton("Language_2").onClick.Invoke();
+            Assert.That(GameObject.Find("SettingsPanel/Heading").GetComponent<Text>().text, Is.EqualTo("設定"));
+            Assert.That(FindButton("Quit").GetComponentInChildren<Text>().text, Is.EqualTo("ゲーム終了"));
+            Assert.That(FindButton("CloseSettings").GetComponentInChildren<Text>().text, Is.EqualTo("閉じる"));
+            Assert.That(FindButton("Difficulty").GetComponentInChildren<Text>().text, Is.EqualTo("AI：簡単（次の対局）"));
+            Assert.That(FindButton("Speed").GetComponentInChildren<Text>().text, Is.EqualTo("速度：高速"));
+            CaptureArtPreview("Settings-Japanese");
+            FindButton("Difficulty").onClick.Invoke();
+            FindButton("CloseSettings").onClick.Invoke();
+            Assert.That(controller.State, Is.SameAs(current));
             FindButton("Language").onClick.Invoke(); FindButton("Language_0").onClick.Invoke();
             controller.SetFastMode(false);
             int aiSeed=Enumerable.Range(0,100).First(seed=>GameFactory.CreateGame(seed).CurrentPlayerId==PlayerId.Left);

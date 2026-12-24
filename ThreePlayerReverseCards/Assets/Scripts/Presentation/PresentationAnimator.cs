@@ -17,7 +17,7 @@ namespace ReverseCards.Presentation
         [SerializeField] private AudioClip[] sounds;
         [SerializeField] private AudioSource source;
         private RectTransform overlay;
-        private Text impact;
+        private Image impact;
         private readonly List<CardView> ghosts = new List<CardView>();
         private readonly List<CanvasGroup> hidden = new List<CanvasGroup>();
         public bool IsPlaying { get; private set; }
@@ -184,7 +184,7 @@ namespace ReverseCards.Presentation
         {
             var first = (RectTransform)ghosts[0].transform; var second = (RectTransform)ghosts[1].transform;
             Vector2 a = first.anchoredPosition, b = second.anchoredPosition, to = Position(view.DiscardAnchor);
-            if(impact==null)impact=GreyboxLayout.Text(GreyboxLayout.Rect(overlay,"Impact",new Vector2(.5f,.5f),new Vector2(.5f,.5f)),Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"),"◯",85);
+            if(impact==null){impact=GreyboxLayout.Background(GreyboxLayout.Rect(overlay,"Impact",new Vector2(.5f,.5f),new Vector2(.5f,.5f)),Color.white);PrototypeArtCatalog.Apply(impact,"UI/impact",true);}
             impact.rectTransform.sizeDelta=new Vector2(110,110); impact.rectTransform.anchoredPosition=b; impact.gameObject.SetActive(true);
             const float duration = 0.39f;
             CanvasGroup firstGroup=first.GetComponent<CanvasGroup>(); if(firstGroup==null)firstGroup=first.gameObject.AddComponent<CanvasGroup>();
@@ -197,7 +197,7 @@ namespace ReverseCards.Presentation
                 first.localScale = second.localScale = Vector3.one * Mathf.Lerp(1, 0.55f, t);
                 first.localRotation=Quaternion.Euler(0,0,-24*Mathf.Sin(t*Mathf.PI)); second.localRotation=Quaternion.Euler(0,0,24*Mathf.Sin(t*Mathf.PI));
                 firstGroup.alpha=secondGroup.alpha=Mathf.Lerp(1,.15f,t);
-                impact.color=new Color(1,.89f,.62f,1-t); impact.transform.localScale=Vector3.one*Mathf.Lerp(.35f,2,t);
+                impact.color=new Color(1,1,1,1-t); impact.transform.localScale=Vector3.one*Mathf.Lerp(.35f,2,t);
                 yield return null;
             }
             impact.gameObject.SetActive(false);

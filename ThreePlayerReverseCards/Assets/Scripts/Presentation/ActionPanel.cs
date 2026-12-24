@@ -25,7 +25,8 @@ namespace ReverseCards.Presentation
         {
             skip.interactable = canSkip;
             cancel.interactable = canCancel;
-            skip.image.color = canSkip ? GreyboxLayout.Selected : new Color32(112, 114, 126, 255);
+            PrototypeArtCatalog.Apply(skip.image,canSkip?"UI/button_primary":"UI/button_disabled");
+            ColorBlock colors=skip.colors; colors.disabledColor=Color.white; skip.colors=colors;
             Text label = skip.GetComponentInChildren<Text>();
             label.text = skipText;
             label.color = canSkip ? GreyboxLayout.Ink : Color.white;

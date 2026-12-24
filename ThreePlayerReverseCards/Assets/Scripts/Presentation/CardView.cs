@@ -15,16 +15,18 @@ namespace ReverseCards.Presentation
         [SerializeField] private Sprite back;
         [SerializeField] private Sprite empty;
         [SerializeField] private Sprite[] suits;
+        [SerializeField] private Image artwork;
+        private Image halo;
         public Button Button => button;
-        public Sprite EmptySprite => empty;
+        public Sprite EmptySprite => PrototypeArtCatalog.Get("UI/slot_empty");
         public bool IsFaceDown { get; private set; }
         public CardId? DisplayedCardId { get; private set; }
         private bool pulsing;
 
         private void Update()
         {
-            if(!pulsing||border==null)return;
-            Color color=border.effectColor; color.a=Mathf.Lerp(.65f,1,(Mathf.Sin(Time.unscaledTime*5)+1)*.5f); border.effectColor=color;
+            if(!pulsing||halo==null||halo.sprite==null)return;
+            Color color=halo.color; color.a=Mathf.Lerp(.65f,1,(Mathf.Sin(Time.unscaledTime*5)+1)*.5f); halo.color=color;
         }
 
         /// <summary>配置通用卡面、卡背和五种牌面图标。</summary>
@@ -57,6 +59,22 @@ namespace ReverseCards.Presentation
             Render(null, false, false, false);
         }
 
+        /// <summary>在原有按钮内建立独立画面层，让高亮图在牌面背后显示且不改变点击区域。</summary>
+        private void EnsureArtwork()
+        {
+            halo=GetComponent<Image>();
+            if(artwork==null)
+            {
+                artwork=GreyboxLayout.Background(GreyboxLayout.Rect(transform,"PrototypeArtwork",Vector2.zero,Vector2.one),Color.white);
+            }
+            artwork.transform.SetAsLastSibling();
+            artwork.raycastTarget=false;
+            button.targetGraphic=artwork;
+            halo.raycastTarget=true;
+            var shadow=GetComponent<Shadow>(); if(shadow!=null)shadow.enabled=false;
+            border.enabled=false;
+        }
+
         /// <summary>以同一预制件呈现公开牌、空场位、选择状态或不含隐藏信息的卡背。</summary>
         /// <param name="card">公开牌或本人手牌；为空时显示空槽。</param>
         /// <param name="target">是否为合法目标。</param>
@@ -68,25 +86,20 @@ namespace ReverseCards.Presentation
             IsFaceDown = faceDown;
             DisplayedCardId=faceDown||card==null? (CardId?)null:card.Id;
             pulsing=target;
-            button.image.sprite = faceDown ? back : card==null?empty:face;
-            button.image.type = faceDown||card==null ? Image.Type.Simple : Image.Type.Sliced;
-            button.image.color = faceDown || card==null ? Color.white : card.IsJoker ? new Color32(255, 242, 214, 255) : GreyboxLayout.Paper;
-            border.effectColor = target ? (card == null ? GreyboxLayout.Highlight : GreyboxLayout.Attack) : selected ? GreyboxLayout.Selection : new Color32(48, 45, 67, 255);
-            border.enabled = !faceDown&&(card!=null||target||selected);
+            EnsureArtwork();
+            Sprite cardArt=faceDown?PrototypeArtCatalog.Get("Cards/back"):card==null?PrototypeArtCatalog.Get(target?"UI/slot_deploy":"UI/slot_empty"):PrototypeArtCatalog.CardFace(card);
+            artwork.sprite=cardArt; artwork.type=Image.Type.Simple; artwork.preserveAspect=true; artwork.color=Color.white;
+            halo.sprite=!faceDown&&card!=null&&(target||selected)?PrototypeArtCatalog.Get(target?"UI/slot_attack":"UI/slot_selected"):null;
+            halo.type=Image.Type.Simple; halo.color=halo.sprite==null?Color.clear:Color.white;
             label.rectTransform.anchorMin = card == null ? new Vector2(0.04f, 0.04f) : new Vector2(0.04f, 0.65f);
             label.rectTransform.anchorMax = card == null ? new Vector2(0.96f, 0.98f) : new Vector2(0.38f, 0.98f);
             label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;
             string corner = card == null ? "＋" : card.IsJoker ? "JOKER" : GreyboxGameView.CardLabel(card).Substring(1) + "\n" + GreyboxGameView.CardLabel(card).Substring(0, 1);
             label.text = faceDown ? string.Empty : corner + (card == null && target ? "\n可选" : "");
-            label.color = card == null ? (target ? GreyboxLayout.Highlight : new Color32(167, 194, 182, 255)) : card.IsJoker ? new Color32(114, 84, 179, 255) : card.Color == CardColor.Red ? GreyboxLayout.Red : GreyboxLayout.Ink;
+            label.color = Color.clear;
             lowerCorner.text = card == null || faceDown ? string.Empty : corner;
             lowerCorner.color = label.color;
-            emblem.enabled = !faceDown && card != null;
-            if (emblem.enabled)
-            {
-                emblem.sprite = suits[card.IsJoker ? 4 : (int)card.Suit];
-                emblem.color = card.IsJoker ? new Color32(117, 83, 174, 255) : card.Color == CardColor.Red ? GreyboxLayout.Red : GreyboxLayout.Ink;
-            }
+            emblem.enabled = false;
             ColorBlock colors = button.colors;
             colors.disabledColor = Color.white;
             button.colors = colors;

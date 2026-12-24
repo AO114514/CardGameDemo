@@ -1,0 +1,191 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec1e754989454f947672846a466ef145, type: 3}
+  m_Name: PrototypeArtCatalog
+  m_EditorClassIdentifier: 
+  entries:
+  - key: Cards/spades_2
+    sprite: {fileID: 21300000, guid: 1771ff6d555f80e6dc6da281a637d9df, type: 3}
+  - key: Cards/spades_3
+    sprite: {fileID: 21300000, guid: c5964ae7c7ba119e2294b95a848b01e8, type: 3}
+  - key: Cards/spades_4
+    sprite: {fileID: 21300000, guid: 02f18665977772544c9f507f386b0854, type: 3}
+  - key: Cards/spades_5
+    sprite: {fileID: 21300000, guid: 4c9273a2bfb9e7003608f9fbc80c6a75, type: 3}
+  - key: Cards/spades_6
+    sprite: {fileID: 21300000, guid: d748094d82c9e1051e4b7955a8983b29, type: 3}
+  - key: Cards/spades_7
+    sprite: {fileID: 21300000, guid: 66e75ad17954d94b569d96668ea23659, type: 3}
+  - key: Cards/spades_8
+    sprite: {fileID: 21300000, guid: cc69c9e5c41428fe2ad93bfc2d81049d, type: 3}
+  - key: Cards/spades_9
+    sprite: {fileID: 21300000, guid: 29fb0bfc6154215c0e9f3932bd634b6a, type: 3}
+  - key: Cards/spades_10
+    sprite: {fileID: 21300000, guid: a47d0d57cdfd847377c41801471b32f1, type: 3}
+  - key: Cards/spades_J
+    sprite: {fileID: 21300000, guid: 638b5fd7f852ed2e2ed2e1ba0dbee84d, type: 3}
+  - key: Cards/spades_Q
+    sprite: {fileID: 21300000, guid: 09e9f932e8e2c7e24951e5099db2e641, type: 3}
+  - key: Cards/spades_K
+    sprite: {fileID: 21300000, guid: 958330311402c4032468e5adcb90b575, type: 3}
+  - key: Cards/spades_A
+    sprite: {fileID: 21300000, guid: c85a5476b6f70fa239654f1225202e7d, type: 3}
+  - key: Symbols/spades
+    sprite: {fileID: 21300000, guid: dc52ac5f113ee2fe655215716e3ae909, type: 3}
+  - key: Cards/clubs_2
+    sprite: {fileID: 21300000, guid: fb8aebaf9eb58fa2587edd4329fb853a, type: 3}
+  - key: Cards/clubs_3
+    sprite: {fileID: 21300000, guid: ec390772f02a86058a761ffbd318022f, type: 3}
+  - key: Cards/clubs_4
+    sprite: {fileID: 21300000, guid: 546e0be7880f01939312b171241111af, type: 3}
+  - key: Cards/clubs_5
+    sprite: {fileID: 21300000, guid: 58f520b08ad00fdeee1303633442fc5f, type: 3}
+  - key: Cards/clubs_6
+    sprite: {fileID: 21300000, guid: 73cd6eaad8b9a66a6e403e848a3dbb5b, type: 3}
+  - key: Cards/clubs_7
+    sprite: {fileID: 21300000, guid: 78df699c13e43316e73e28f22396f50e, type: 3}
+  - key: Cards/clubs_8
+    sprite: {fileID: 21300000, guid: 3710262aed8694236676a8170b696c18, type: 3}
+  - key: Cards/clubs_9
+    sprite: {fileID: 21300000, guid: d90987c6cf479aece41ae6b17328dedf, type: 3}
+  - key: Cards/clubs_10
+    sprite: {fileID: 21300000, guid: e4f6be3e01d4f113b532296573bcad26, type: 3}
+  - key: Cards/clubs_J
+    sprite: {fileID: 21300000, guid: 4ed5fe1eb95041cbfe6e81b6949c8a0e, type: 3}
+  - key: Cards/clubs_Q
+    sprite: {fileID: 21300000, guid: a9797eee935d5829c6a7bf253506dbf1, type: 3}
+  - key: Cards/clubs_K
+    sprite: {fileID: 21300000, guid: 0ee0219d461be656418b3a983e706436, type: 3}
+  - key: Cards/clubs_A
+    sprite: {fileID: 21300000, guid: 89c91cc4507f14afd59d187302e92ea6, type: 3}
+  - key: Symbols/clubs
+    sprite: {fileID: 21300000, guid: e1b4d58e25f6ac0789e8c9c0aee077f6, type: 3}
+  - key: Cards/hearts_2
+    sprite: {fileID: 21300000, guid: 2ed319d10dd644887e3dc5f1591dc957, type: 3}
+  - key: Cards/hearts_3
+    sprite: {fileID: 21300000, guid: 3fecf1913c382b40929a40a221e5ad93, type: 3}
+  - key: Cards/hearts_4
+    sprite: {fileID: 21300000, guid: b3f6cec82fec591db5ecfdcc25d45f43, type: 3}
+  - key: Cards/hearts_5
+    sprite: {fileID: 21300000, guid: 85a4ebbce4b4d95d03cb84a6f463c434, type: 3}
+  - key: Cards/hearts_6
+    sprite: {fileID: 21300000, guid: c7e539f636ee5d9698900332ea03dcfd, type: 3}
+  - key: Cards/hearts_7
+    sprite: {fileID: 21300000, guid: 7543a26360ce643fa0f0e4e834eac9c7, type: 3}
+  - key: Cards/hearts_8
+    sprite: {fileID: 21300000, guid: dd148e61bbfeefec97d7eca85b9bf0ef, type: 3}
+  - key: Cards/hearts_9
+    sprite: {fileID: 21300000, guid: 6952f029487c3962535c942aac1480d4, type: 3}
+  - key: Cards/hearts_10
+    sprite: {fileID: 21300000, guid: 400ffbd5fad1e4c9b1381caf7117ecfd, type: 3}
+  - key: Cards/hearts_J
+    sprite: {fileID: 21300000, guid: 515184cd7e7f7d34086b499d53155f68, type: 3}
+  - key: Cards/hearts_Q
+    sprite: {fileID: 21300000, guid: 1ca121a6596012fff5c41b60740cba5d, type: 3}
+  - key: Cards/hearts_K
+    sprite: {fileID: 21300000, guid: 3fc323a73c6db4898b26f91124fd264f, type: 3}
+  - key: Cards/hearts_A
+    sprite: {fileID: 21300000, guid: 8bed9190ea9795074f4eac82ce749c1f, type: 3}
+  - key: Symbols/hearts
+    sprite: {fileID: 21300000, guid: 8fee867623ba686e295a9e8b3392b3fd, type: 3}
+  - key: Cards/diamonds_2
+    sprite: {fileID: 21300000, guid: 0a4159c7a78963472ae96bd770d67a71, type: 3}
+  - key: Cards/diamonds_3
+    sprite: {fileID: 21300000, guid: a8ad3fd52957edd913040f9720633b2c, type: 3}
+  - key: Cards/diamonds_4
+    sprite: {fileID: 21300000, guid: 8586214ad4fddfa4443c13f1f65f0a91, type: 3}
+  - key: Cards/diamonds_5
+    sprite: {fileID: 21300000, guid: dd50cb871b56b125b61f56fddaf22db7, type: 3}
+  - key: Cards/diamonds_6
+    sprite: {fileID: 21300000, guid: 32951a7514bbb05f3a7c3cbf31906064, type: 3}
+  - key: Cards/diamonds_7
+    sprite: {fileID: 21300000, guid: ee5b6ba3c98f3cb2560a3cbb510f8c66, type: 3}
+  - key: Cards/diamonds_8
+    sprite: {fileID: 21300000, guid: dfa933b55d0c48401617676779d05060, type: 3}
+  - key: Cards/diamonds_9
+    sprite: {fileID: 21300000, guid: 3f7bad77b819a04863178d5b096a3583, type: 3}
+  - key: Cards/diamonds_10
+    sprite: {fileID: 21300000, guid: 6facb3a691844834a27da3ead854ea7e, type: 3}
+  - key: Cards/diamonds_J
+    sprite: {fileID: 21300000, guid: 47b12ec68b9c431e7a9e5c16a3221a65, type: 3}
+  - key: Cards/diamonds_Q
+    sprite: {fileID: 21300000, guid: 64e965041afc4fb18dacf20c0dde9383, type: 3}
+  - key: Cards/diamonds_K
+    sprite: {fileID: 21300000, guid: fc4152d33180f0883c4f16cec1fa4964, type: 3}
+  - key: Cards/diamonds_A
+    sprite: {fileID: 21300000, guid: c95412c9914fd68a880069b04ce216f5, type: 3}
+  - key: Symbols/diamonds
+    sprite: {fileID: 21300000, guid: 638de9e86ca0678e67af1d17ef4a994c, type: 3}
+  - key: Cards/joker
+    sprite: {fileID: 21300000, guid: 233b2442aa3caf161eff41db5ad11142, type: 3}
+  - key: Cards/front_blank
+    sprite: {fileID: 21300000, guid: ef9b88636fa66993ff164a0db9ecd16b, type: 3}
+  - key: Cards/joker_blank
+    sprite: {fileID: 21300000, guid: 0b86dd8b72aa040b28e7c86e6d3a1ad0, type: 3}
+  - key: Cards/back
+    sprite: {fileID: 21300000, guid: 7e1679fa08513d5dc9300b915268ec3e, type: 3}
+  - key: Cards/mini_back
+    sprite: {fileID: 21300000, guid: 8a1efd1e77649e31e55eb35b2550d211, type: 3}
+  - key: Symbols/joker
+    sprite: {fileID: 21300000, guid: cb0c740949dba0e59387fb5a184be7bc, type: 3}
+  - key: Avatars/cat
+    sprite: {fileID: 21300000, guid: 20d2208b7bd829ea855d7556ee1511dd, type: 3}
+  - key: Avatars/fox
+    sprite: {fileID: 21300000, guid: a9235ae843079d29fbe7738e84632e8d, type: 3}
+  - key: Avatars/bear
+    sprite: {fileID: 21300000, guid: b7fee898c381e79e57518435031e9494, type: 3}
+  - key: UI/brand
+    sprite: {fileID: 21300000, guid: 818c39b42dbd3fe0948f965e3627efef, type: 3}
+  - key: UI/globe
+    sprite: {fileID: 21300000, guid: 87a3b2f1d58d95ee7e4d8a5be9b9043e, type: 3}
+  - key: UI/slot_empty
+    sprite: {fileID: 21300000, guid: a5d9f1c46599ba31eba1df73c09e0d9f, type: 3}
+  - key: UI/slot_deploy
+    sprite: {fileID: 21300000, guid: f54397388bb06068dd6c0574a5c5b4d7, type: 3}
+  - key: UI/slot_attack
+    sprite: {fileID: 21300000, guid: dd08440c38acbe74fc9f2c354f98b424, type: 3}
+  - key: UI/slot_selected
+    sprite: {fileID: 21300000, guid: fa1f95961658cc724ca0b5d315e22553, type: 3}
+  - key: UI/button_plain
+    sprite: {fileID: 21300000, guid: e70bb5c4d6959a51e8f65839b9f4ed09, type: 3}
+  - key: UI/button_primary
+    sprite: {fileID: 21300000, guid: f3bd1935e2d63a6e5c676a8abf750751, type: 3}
+  - key: UI/button_disabled
+    sprite: {fileID: 21300000, guid: 47776dc16c664f64b86b7866c6f9aa14, type: 3}
+  - key: UI/player_panel
+    sprite: {fileID: 21300000, guid: e8d935ea8423767f1757f60f98be24c6, type: 3}
+  - key: UI/player_active
+    sprite: {fileID: 21300000, guid: d34991eb541ab73ac91834a3acf0b38e, type: 3}
+  - key: UI/order_normal
+    sprite: {fileID: 21300000, guid: d201a23e60cd414eb861fdb963c755ff, type: 3}
+  - key: UI/order_reversed
+    sprite: {fileID: 21300000, guid: f78d2e0698a7a9cd46c9bea4d183bbee, type: 3}
+  - key: UI/turn_tag
+    sprite: {fileID: 21300000, guid: 2ed04f5a3685166a68279751765b8b1d, type: 3}
+  - key: UI/skip_dot
+    sprite: {fileID: 21300000, guid: aa830d803cfff99583d6fde28895dbfa, type: 3}
+  - key: UI/skip_dot_filled
+    sprite: {fileID: 21300000, guid: f2041b2be8060633c39d79b394bc3438, type: 3}
+  - key: UI/legend_deploy
+    sprite: {fileID: 21300000, guid: 60c98ee558564dbf73bc196bd25cb9ff, type: 3}
+  - key: UI/legend_attack
+    sprite: {fileID: 21300000, guid: c9ad8d574d2e28be48253d637302f5f3, type: 3}
+  - key: UI/dialog
+    sprite: {fileID: 21300000, guid: 1b58fc826c56ca1108b86d40c2dea2b9, type: 3}
+  - key: UI/discard_empty
+    sprite: {fileID: 21300000, guid: e8e5c9b5e0965e299780598c3307f7d9, type: 3}
+  - key: UI/impact
+    sprite: {fileID: 21300000, guid: 737232e309810f6516ad738a4ac621d0, type: 3}
+  - key: Backgrounds/table
+    sprite: {fileID: 21300000, guid: 6b9e6a86ef9cd8f0a252413e12f99f71, type: 3}
+  - key: Backgrounds/shell
+    sprite: {fileID: 21300000, guid: 604a48a905e4a2c760260589f3ab26a9, type: 3}

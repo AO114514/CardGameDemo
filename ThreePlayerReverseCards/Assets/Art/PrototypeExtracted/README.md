@@ -1,6 +1,6 @@
 # Prototype 美术拆分资源
 
-本目录由 `Prototype/export-art.cjs` 基于仓库原型的 `style.css` 和牌面 HTML 结构，通过 Chromium 在 2 倍设备像素比下逐项渲染。未接入现有 Unity 场景，后续可独立选用。
+本目录由 `Prototype/export-art.cjs` 基于仓库原型的 `style.css` 和牌面 HTML 结构，通过 Chromium 在 2 倍设备像素比下逐项渲染。现有 Unity 场景和玩法说明通过 `Assets/Resources/PrototypeArtCatalog.asset` 引用这些精灵。
 
 | 类别 | PNG 数量 | 内容 |
 |---|---:|---|

@@ -25,7 +25,7 @@ namespace ReverseCards.Presentation
             caption.text=PrototypeLocale.Text("order");
             range.text=order==OrderDirection.Ascending?"2 < 3 < … < A":"2 > 3 > … > A";
             label.color = GreyboxLayout.Ink;
-            background.color = order == OrderDirection.Ascending ? new Color32(249,217,152,255) : new Color32(212,197,255,255);
+            PrototypeArtCatalog.Apply(background,order==OrderDirection.Ascending?"UI/order_normal":"UI/order_reversed");
         }
     }
 }
