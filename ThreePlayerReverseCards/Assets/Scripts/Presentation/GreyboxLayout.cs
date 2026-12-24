@@ -5,14 +5,15 @@ namespace ReverseCards.Presentation
 {
     internal static class GreyboxLayout
     {
-        public static readonly Color Backdrop = new Color32(28, 35, 45, 255);
-        public static readonly Color Panel = new Color32(46, 56, 69, 255);
-        public static readonly Color Slot = new Color32(82, 93, 106, 255);
-        public static readonly Color Paper = new Color32(235, 235, 223, 255);
-        public static readonly Color Ink = new Color32(22, 27, 31, 255);
-        public static readonly Color Red = new Color32(162, 41, 53, 255);
-        public static readonly Color Highlight = new Color32(139, 218, 159, 255);
+        public static readonly Color Backdrop = new Color32(31, 27, 54, 255);
+        public static readonly Color Panel = new Color32(32, 63, 82, 255);
+        public static readonly Color Slot = new Color32(64, 88, 108, 255);
+        public static readonly Color Paper = new Color32(255, 246, 225, 255);
+        public static readonly Color Ink = new Color32(35, 33, 57, 255);
+        public static readonly Color Red = new Color32(192, 49, 76, 255);
+        public static readonly Color Highlight = new Color32(160, 238, 177, 255);
         public static readonly Color Selected = new Color32(255, 211, 112, 255);
+        internal static Sprite RoundedSprite { get; set; }
 
         /// <summary>创建使用相对锚点和内边距的矩形界面区域。</summary>
         /// <param name="parent">父矩形。</param>
@@ -39,14 +40,19 @@ namespace ReverseCards.Presentation
         public static Image Background(RectTransform rect, Color color)
         {
             var image = rect.gameObject.AddComponent<Image>();
+            if (RoundedSprite != null)
+            {
+                image.sprite = RoundedSprite;
+                image.type = Image.Type.Sliced;
+            }
             image.color = color;
             image.raycastTarget = false;
             return image;
         }
 
-        /// <summary>创建居中或指定对齐方式的自适应占位文本。</summary>
+        /// <summary>创建居中或指定对齐方式的自适应界面文本。</summary>
         /// <param name="rect">承载文本的矩形。</param>
-        /// <param name="font">使用的灰盒字体。</param>
+        /// <param name="font">使用的界面字体。</param>
         /// <param name="value">初始文本。</param>
         /// <param name="size">参考分辨率中的字号上限。</param>
         /// <param name="alignment">文字对齐方式。</param>
@@ -56,6 +62,7 @@ namespace ReverseCards.Presentation
             var text = rect.gameObject.AddComponent<Text>();
             text.font = font;
             text.fontSize = size;
+            text.fontStyle = FontStyle.Bold;
             text.resizeTextForBestFit = true;
             text.resizeTextMinSize = 13;
             text.resizeTextMaxSize = size;
@@ -78,6 +85,9 @@ namespace ReverseCards.Presentation
             image.raycastTarget = true;
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
+            var shadow = rect.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0.07f, 0.06f, 0.13f, 0.7f);
+            shadow.effectDistance = new Vector2(0, -5);
             var colors = button.colors;
             colors.highlightedColor = new Color(0.92f, 0.92f, 0.92f);
             colors.pressedColor = new Color(0.73f, 0.73f, 0.73f);

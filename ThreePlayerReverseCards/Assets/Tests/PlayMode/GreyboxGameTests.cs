@@ -76,6 +76,127 @@ namespace ReverseCards.PlayMode.Tests
             Assert.That(GameObject.Find("HandContent").GetComponentsInChildren<Button>(true).Length, Is.EqualTo(6));
         }
 
+        /// <summary>验证正式预制件、卡背隐藏、事件动画输入锁及重开时的清理行为。</summary>
+        /// <returns>带正常与快速播放切换的逐帧测试。</returns>
+        [UnityTest]
+        public IEnumerator PresentationAssetsAndAnimationLock()
+        {
+            yield return SceneManager.LoadSceneAsync("Game");
+            yield return null;
+            var controller = Object.FindObjectOfType<GreyboxGameController>();
+            var animator = Object.FindObjectOfType<PresentationAnimator>();
+            Assert.That(animator, Is.Not.Null);
+            Assert.That(Object.FindObjectsOfType<PlayerArea>().Length, Is.EqualTo(3));
+            Assert.That(Object.FindObjectsOfType<FieldSlot>().Length, Is.EqualTo(9));
+            Assert.That(Object.FindObjectOfType<ActionPanel>(), Is.Not.Null);
+            Assert.That(Object.FindObjectOfType<OrderIndicator>(), Is.Not.Null);
+            controller.SetFastMode(true);
+            int seed = Enumerable.Range(0, 100).First(value => GameFactory.CreateGame(value).CurrentPlayerId == PlayerId.Human);
+            controller.StartMatch(seed);
+            yield return WaitForHumanOrEnd(controller);
+            string previewPath = System.Environment.GetEnvironmentVariable("REVERSE_CARDS_PREVIEW_PATH");
+            if (!string.IsNullOrEmpty(previewPath))
+            {
+                // 仅显式启用图形预览时输出截图，常规自动化不依赖截图文件。
+                CapturePreview(previewPath);
+            }
+            var deploy = GameRules.GetLegalActions(controller.State).OfType<DeployAction>().First();
+            Button hand = FindButton($"Hand_{deploy.CardId.Value}");
+            CardView copy = Object.Instantiate(hand.GetComponent<CardView>());
+            copy.Render(null, false, false, false, true);
+            Assert.That(copy.IsFaceDown, Is.True);
+            Assert.That(copy.GetComponentInChildren<Text>().text, Is.Empty);
+            Assert.That(copy.Button.image.sprite, Is.Not.Null);
+            Object.Destroy(copy.gameObject);
+
+            controller.SetFastMode(false);
+            hand.onClick.Invoke();
+            FindButton($"Field_Human_{deploy.FieldSlot}").onClick.Invoke();
+            GameState settled = controller.State;
+            Assert.That(settled.GetPlayer(PlayerId.Human).Field[deploy.FieldSlot].Id, Is.EqualTo(deploy.CardId));
+            for (int frame = 0; frame < 20 && animator.VisibleGhostCount == 0; frame++) yield return null;
+            Assert.That(controller.IsPresenting, Is.True);
+            Assert.That(animator.VisibleGhostCount, Is.EqualTo(1));
+            Assert.That(controller.CanHumanAct, Is.False);
+            Assert.That(FindButton("Skip").interactable, Is.False);
+            FindButton("Skip").onClick.Invoke();
+            Assert.That(controller.State, Is.SameAs(settled));
+
+            controller.SetFastMode(true);
+            yield return WaitForHumanOrEnd(controller);
+            Assert.That(animator.VisibleGhostCount, Is.Zero);
+            Assert.That(controller.IsPresenting, Is.False);
+            for (int slot = 0; slot < PlayerState.FieldCapacity; slot++)
+            {
+                Card card = controller.State.GetPlayer(PlayerId.Human).Field[slot];
+                Assert.That(FindButton($"Field_Human_{slot}").GetComponentInChildren<Text>().text,
+                    Does.Contain(card == null ? "＋" : GreyboxGameView.CardLabel(card)));
+            }
+
+            controller.StartMatch(seed);
+            yield return WaitForHumanOrEnd(controller);
+            controller.SetFastMode(false);
+            deploy = GameRules.GetLegalActions(controller.State).OfType<DeployAction>().First();
+            FindButton($"Hand_{deploy.CardId.Value}").onClick.Invoke();
+            FindButton($"Field_Human_{deploy.FieldSlot}").onClick.Invoke();
+            for (int frame = 0; frame < 20 && animator.VisibleGhostCount == 0; frame++) yield return null;
+            Assert.That(animator.VisibleGhostCount, Is.EqualTo(1));
+            controller.SetFastMode(true);
+            controller.StartMatch(seed);
+            yield return WaitForHumanOrEnd(controller);
+            Assert.That(animator.VisibleGhostCount, Is.Zero);
+            Assert.That(controller.IsPresenting, Is.False);
+            Assert.That(controller.State.GetPlayer(PlayerId.Human).FieldCount, Is.Zero);
+        }
+
+        /// <summary>验证正常攻击动画同时生成双方卡牌，快速跳过后正确同步弃牌与牌序。</summary>
+        /// <returns>寻找可攻击局面并执行真实按钮操作的协程。</returns>
+        [UnityTest]
+        public IEnumerator AttackPresentationSynchronizesAfterSkip()
+        {
+            yield return SceneManager.LoadSceneAsync("Game");
+            yield return null;
+            var controller = Object.FindObjectOfType<GreyboxGameController>();
+            var animator = Object.FindObjectOfType<PresentationAnimator>();
+            controller.SetFastMode(true);
+            controller.StartMatch(0);
+            var policy = new RandomAiPolicy(135);
+            for (int turn = 0; turn < 100 && !controller.State.IsEnded; turn++)
+            {
+                yield return WaitForHumanOrEnd(controller);
+                if (controller.State.IsEnded) break;
+                GameState before = controller.State;
+                var observation = GameRules.GetObservation(before, PlayerId.Human);
+                var attack = observation.LegalActions.OfType<AttackAction>().FirstOrDefault();
+                if (attack != null)
+                {
+                    controller.SetFastMode(false);
+                    FindButton($"Field_Human_{FindSlot(before, PlayerId.Human, attack.AttackerCardId)}").onClick.Invoke();
+                    FindButton($"Field_{attack.TargetPlayerId}_{FindSlot(before, attack.TargetPlayerId, attack.TargetCardId)}").onClick.Invoke();
+                    GameState settled = controller.State;
+                    Assert.That(settled.DiscardPile.Count, Is.EqualTo(before.DiscardPile.Count + 2));
+                    for (int frame = 0; frame < 20 && animator.VisibleGhostCount < 2; frame++) yield return null;
+                    Assert.That(animator.VisibleGhostCount, Is.EqualTo(2));
+                    Assert.That(controller.CanHumanAct, Is.False);
+                    controller.SetFastMode(true);
+                    yield return WaitForHumanOrEnd(controller);
+                    Assert.That(animator.VisibleGhostCount, Is.Zero);
+                    Assert.That(GameObject.Find("DiscardPile").GetComponentInChildren<Text>().text, Does.Contain(controller.State.DiscardPile.Count.ToString()));
+                    Assert.That(GameObject.Find("DiscardFace").GetComponent<Text>().text, Is.EqualTo(GreyboxGameView.CardLabel(controller.State.DiscardPile.Last())));
+                    Assert.That(GameObject.Find("Order").GetComponent<Text>().text, Is.EqualTo(GreyboxGameView.OrderLabel(controller.State.Order)));
+                    yield break;
+                }
+                GameAction chosen = policy.ChooseAction(observation);
+                if (chosen is DeployAction deploy)
+                {
+                    FindButton($"Hand_{deploy.CardId.Value}").onClick.Invoke();
+                    FindButton($"Field_Human_{deploy.FieldSlot}").onClick.Invoke();
+                }
+                else FindButton("Skip").onClick.Invoke();
+            }
+            Assert.Fail("固定种子未产生真人合法攻击局面。");
+        }
+
         /// <summary>通过实际按钮驱动真人参与多局双 AI 对战，并验证动态跳过、攻击、淘汰和结果。</summary>
         /// <returns>跨越完整对局的逐帧测试流程。</returns>
         [UnityTest]
@@ -240,6 +361,47 @@ namespace ReverseCards.PlayMode.Tests
             var gameObject = GameObject.Find(name);
             Assert.That(gameObject, Is.Not.Null, name);
             return gameObject.GetComponent<Button>();
+        }
+
+        /// <summary>将实际桌面临时渲染至指定大小的画布截图，并恢复原始画布设置。</summary>
+        /// <param name="path">显式指定的预览图片路径。</param>
+        private static void CapturePreview(string path)
+        {
+            Canvas canvas = Object.FindObjectOfType<Canvas>();
+            var camera = new GameObject("PreviewCamera", typeof(Camera)).GetComponent<Camera>();
+            var target = new RenderTexture(1920, 1080, 24);
+            var texture = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            RenderMode oldMode = canvas.renderMode;
+            Camera oldCamera = canvas.worldCamera;
+            float oldDistance = canvas.planeDistance;
+            RenderTexture oldTarget = RenderTexture.active;
+            try
+            {
+                camera.enabled = false;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = Color.black;
+                camera.orthographic = true;
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 10;
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                RenderTexture.active = target;
+                texture.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+                texture.Apply();
+                System.IO.File.WriteAllBytes(path, texture.EncodeToPNG());
+            }
+            finally
+            {
+                RenderTexture.active = oldTarget;
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldDistance;
+                camera.targetTexture = null;
+                Object.Destroy(camera.gameObject); Object.Destroy(target); Object.Destroy(texture);
+                Canvas.ForceUpdateCanvases();
+            }
         }
 
         /// <summary>确定公开场牌在三个场位中的索引。</summary>

@@ -26,6 +26,7 @@ namespace ReverseCards.Presentation
         private string notice = string.Empty;
 
         public GameState State => session?.State;
+        public bool IsPresenting => view != null && view.Animator != null && view.Animator.IsPlaying;
         public bool CanHumanAct => session != null && !locked && State.Phase == GamePhase.AwaitingAction &&
             State.CurrentPlayerId == PlayerId.Human;
 
@@ -52,12 +53,14 @@ namespace ReverseCards.Presentation
         public void StartMatch(int seed, IAiPolicy left, IAiPolicy right)
         {
             StopAllCoroutines();
+            view.Animator.ResetVisuals(true);
             ClearSelection();
             history.Clear();
             notice = string.Empty;
             session = new MatchSession(seed, left, right);
             view.SetSettingsVisible(false);
             view.ResetHandScroll();
+            view.ShowDiscard(null);
             AddLog($"新对局 · 种子 {seed}");
             locked = true;
             Refresh();
@@ -71,7 +74,7 @@ namespace ReverseCards.Presentation
             view.UpdateSettings(difficulty, fast);
         }
 
-        /// <summary>切换灰盒自动推进速度，不影响规则结算。</summary>
+        /// <summary>切换动画与自动推进速度，不影响规则结算。</summary>
         public void ToggleSpeed()
         {
             fast = !fast;
@@ -91,6 +94,7 @@ namespace ReverseCards.Presentation
         public void SelectHand(CardId id)
         {
             if (!CanHumanAct || !session.HumanObservation.OwnHand.Any(card => card.Id.Equals(id))) return;
+            if (!fast) view.Animator.PlaySound(SoundCue.Click);
             bool deselect = selectedHand.HasValue && selectedHand.Value.Equals(id);
             ClearSelection();
             if (!deselect) selectedHand = id;
@@ -108,6 +112,7 @@ namespace ReverseCards.Presentation
             Card card = observation.Players[(int)player].Field[slot];
             if (player == PlayerId.Human && card != null)
             {
+                if (!fast) view.Animator.PlaySound(SoundCue.Click);
                 bool deselect = selectedField.HasValue && selectedField.Value.Equals(card.Id);
                 ClearSelection();
                 if (!deselect) selectedField = card.Id;
@@ -130,6 +135,7 @@ namespace ReverseCards.Presentation
         public void Cancel()
         {
             if (!CanHumanAct) return;
+            if (!fast) view.Animator.PlaySound(SoundCue.Click);
             ClearSelection();
             Refresh();
         }
@@ -165,8 +171,21 @@ namespace ReverseCards.Presentation
                 return;
             }
             ClearSelection();
-            Consume(result);
-            StartCoroutine(DriveTurns(true));
+            if (fast)
+            {
+                Consume(result);
+                StartCoroutine(DriveTurns(true));
+            }
+            else StartCoroutine(ResolveHuman(result));
+        }
+
+        /// <summary>在真人行动完成规则结算后播放事件，再推进下一回合。</summary>
+        /// <param name="result">已结算的真人行动。</param>
+        /// <returns>完整表现与回合推进协程。</returns>
+        private IEnumerator ResolveHuman(ActionResult result)
+        {
+            yield return Present(result);
+            yield return DriveTurns(true);
         }
 
         /// <summary>按规则阶段推进回合，直到等待真人选择或对局结束。</summary>
@@ -179,7 +198,9 @@ namespace ReverseCards.Presentation
             {
                 if (State.Phase == GamePhase.AwaitingTurnStart)
                 {
-                    Consume(session.BeginTurn());
+                    ActionResult turn = session.BeginTurn();
+                    if (fast) Consume(turn);
+                    else yield return Present(turn);
                     if (State.Phase != GamePhase.AwaitingAction)
                     {
                         yield return Wait(actionDelay);
@@ -195,7 +216,9 @@ namespace ReverseCards.Presentation
                 }
 
                 yield return Wait(aiDelay);
-                Consume(session.SubmitAiAction());
+                ActionResult action = session.SubmitAiAction();
+                if (fast) Consume(action);
+                else yield return Present(action);
                 yield return Wait(actionDelay);
             }
             locked = true;
@@ -207,8 +230,19 @@ namespace ReverseCards.Presentation
         /// <returns>Unity 调度的等待协程。</returns>
         private IEnumerator Wait(float seconds)
         {
-            if (fast || seconds <= 0) yield return null;
-            else yield return new WaitForSecondsRealtime(seconds);
+            if (fast || seconds <= 0) { yield return null; yield break; }
+            for (float elapsed = 0; elapsed < seconds && !fast; elapsed += Time.unscaledDeltaTime) yield return null;
+        }
+
+        /// <summary>在锁定真人输入的情况下顺序播放事件，并在结束或跳过时统一同步最终快照。</summary>
+        /// <param name="result">已经由规则核心完成的结算。</param>
+        /// <returns>表现播放协程。</returns>
+        private IEnumerator Present(ActionResult result)
+        {
+            if (result == null || !result.Succeeded) throw new InvalidOperationException("回合流程与规则状态不一致。");
+            // 规则状态已一次性结算，画面保留旧位置供事件动画使用，直到所有事件播放完毕。
+            if (!fast) yield return view.Animator.Play(result.Events, () => fast);
+            Consume(result);
         }
 
         /// <summary>按结算顺序更新公开日志和反转提示，不记录 AI 隐藏的摸牌牌面。</summary>
@@ -233,6 +267,9 @@ namespace ReverseCards.Presentation
                     case AttackResolved attack:
                         AddLog($"{GreyboxGameView.PlayerLabel(attack.AttackerId)} 的 {GreyboxGameView.CardLabel(attack.AttackerCard)} 攻击 " +
                             $"{GreyboxGameView.PlayerLabel(attack.TargetId)} 的 {GreyboxGameView.CardLabel(attack.TargetCard)}");
+                        break;
+                    case CardsDiscarded discarded:
+                        view.ShowDiscard(discarded.Cards.LastOrDefault());
                         break;
                     case OrderReversed reversed:
                         notice = $"全局反转！{GreyboxGameView.OrderLabel(reversed.NewOrder)}";
