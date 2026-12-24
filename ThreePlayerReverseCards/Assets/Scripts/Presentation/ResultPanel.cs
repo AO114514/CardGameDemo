@@ -19,7 +19,8 @@ namespace ReverseCards.Presentation
         public void Show(string value, bool won)
         {
             label.text = value;
-            background.color = won ? new Color32(55, 105, 92, 255) : new Color32(74, 62, 104, 255);
+            background.color = new Color32(255,245,223,255);
+            label.color = won ? new Color32(88,74,125,255) : GreyboxLayout.Ink;
             gameObject.SetActive(true);
         }
     }

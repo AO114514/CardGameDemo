@@ -23,7 +23,7 @@ namespace ReverseCards.PlayMode.Tests
             yield return null;
             var controller = Object.FindObjectOfType<GreyboxGameController>();
             Assert.That(controller, Is.Not.Null);
-            var canvas = Object.FindObjectOfType<Canvas>();
+            var canvas = controller.GetComponent<Canvas>();
             Assert.That(canvas.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
             CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
             Assert.That(scaler.referenceResolution, Is.EqualTo(new Vector2(1920, 1080)));
@@ -129,8 +129,7 @@ namespace ReverseCards.PlayMode.Tests
             for (int slot = 0; slot < PlayerState.FieldCapacity; slot++)
             {
                 Card card = controller.State.GetPlayer(PlayerId.Human).Field[slot];
-                Assert.That(FindButton($"Field_Human_{slot}").GetComponentInChildren<Text>().text,
-                    Does.Contain(card == null ? "＋" : GreyboxGameView.CardLabel(card)));
+                Assert.That(FindButton($"Field_Human_{slot}").GetComponent<CardView>().DisplayedCardId, Is.EqualTo(card == null ? (CardId?)null : card.Id));
             }
 
             controller.StartMatch(seed);
@@ -147,6 +146,47 @@ namespace ReverseCards.PlayMode.Tests
             Assert.That(animator.VisibleGhostCount, Is.Zero);
             Assert.That(controller.IsPresenting, Is.False);
             Assert.That(controller.State.GetPlayer(PlayerId.Human).FieldCount, Is.Zero);
+        }
+
+        /// <summary>验证启动菜单、制作人员、继续当前对局及正常 AI 等待期间暂停。</summary>
+        /// <returns>实际界面操作和计时验证协程。</returns>
+        [UnityTest]
+        public IEnumerator MainMenuContinuationAndAiDelay()
+        {
+            yield return SceneManager.LoadSceneAsync("Game"); yield return null;
+            var controller=Object.FindObjectOfType<GreyboxGameController>();
+            Assert.That(controller.MenuOpen,Is.True); Assert.That(controller.State,Is.Null);
+            Assert.That(FindButton("ContinueGame").interactable,Is.False);
+            string menuPreview=System.Environment.GetEnvironmentVariable("REVERSE_CARDS_MENU_PREVIEW_PATH");
+            if(!string.IsNullOrEmpty(menuPreview))CapturePreview(menuPreview);
+            FindButton("Credits").onClick.Invoke();
+            Assert.That(GameObject.Find("CreditsText").GetComponent<Text>().text,Does.Contain("H.S.").And.Contain("ChatGPT"));
+            FindButton("CreditsBack").onClick.Invoke();
+            controller.SetFastMode(true);
+            int humanSeed=Enumerable.Range(0,100).First(seed=>GameFactory.CreateGame(seed).CurrentPlayerId==PlayerId.Human);
+            controller.StartMatch(humanSeed); yield return WaitForHumanOrEnd(controller);
+            GameState current=controller.State;
+            FindButton("MainMenuButton").onClick.Invoke();
+            Assert.That(controller.MenuOpen,Is.True); Assert.That(controller.CanHumanAct,Is.False);
+            Assert.That(FindButton("ContinueGame").interactable,Is.True);
+            FindButton("ContinueGame").onClick.Invoke();
+            Assert.That(controller.State,Is.SameAs(current)); Assert.That(controller.CanHumanAct,Is.True);
+            FindButton("Language").onClick.Invoke(); FindButton("Language_1").onClick.Invoke();
+            Assert.That(GameObject.Find("Title").GetComponent<Text>().text,Is.EqualTo("Reverse Cards")); Assert.That(controller.State,Is.SameAs(current));
+            FindButton("Language").onClick.Invoke(); FindButton("Language_0").onClick.Invoke();
+            controller.SetFastMode(false);
+            int aiSeed=Enumerable.Range(0,100).First(seed=>GameFactory.CreateGame(seed).CurrentPlayerId==PlayerId.Left);
+            controller.StartMatch(aiSeed);
+            for(int frame=0;frame<120&&controller.State.Phase!=GamePhase.AwaitingAction;frame++)yield return null;
+            GameState waiting=controller.State;
+            Assert.That(waiting.CurrentPlayerId,Is.EqualTo(PlayerId.Left)); Assert.That(controller.AiDelaySeconds,Is.GreaterThanOrEqualTo(1.25f));
+            yield return new WaitForSecondsRealtime(.35f);
+            Assert.That(controller.State,Is.SameAs(waiting));
+            FindButton("MainMenuButton").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(1.40f);
+            Assert.That(controller.State,Is.SameAs(waiting));
+            FindButton("ContinueGame").onClick.Invoke(); controller.SetFastMode(true);
+            yield return WaitForHumanOrEnd(controller); Assert.That(controller.MenuOpen,Is.False);
         }
 
         /// <summary>验证正常攻击动画同时生成双方卡牌，快速跳过后正确同步弃牌与牌序。</summary>
@@ -183,7 +223,7 @@ namespace ReverseCards.PlayMode.Tests
                     Assert.That(animator.VisibleGhostCount, Is.Zero);
                     Assert.That(GameObject.Find("DiscardPile").GetComponentInChildren<Text>().text, Does.Contain(controller.State.DiscardPile.Count.ToString()));
                     Assert.That(GameObject.Find("DiscardFace").GetComponent<Text>().text, Is.EqualTo(GreyboxGameView.CardLabel(controller.State.DiscardPile.Last())));
-                    Assert.That(GameObject.Find("Order").GetComponent<Text>().text, Is.EqualTo(GreyboxGameView.OrderLabel(controller.State.Order)));
+                    Assert.That(GameObject.Find("Order").GetComponent<Text>().text, Is.EqualTo(PrototypeLocale.Text(controller.State.Order==OrderDirection.Ascending?"ascending":"descending")));
                     yield break;
                 }
                 GameAction chosen = policy.ChooseAction(observation);
@@ -367,7 +407,7 @@ namespace ReverseCards.PlayMode.Tests
         /// <param name="path">显式指定的预览图片路径。</param>
         private static void CapturePreview(string path)
         {
-            Canvas canvas = Object.FindObjectOfType<Canvas>();
+            Canvas canvas = Object.FindObjectOfType<GreyboxGameController>().GetComponent<Canvas>();
             var camera = new GameObject("PreviewCamera", typeof(Camera)).GetComponent<Camera>();
             var target = new RenderTexture(1920, 1080, 24);
             var texture = new Texture2D(1920, 1080, TextureFormat.RGB24, false);

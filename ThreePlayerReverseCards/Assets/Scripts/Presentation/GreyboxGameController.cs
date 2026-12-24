@@ -12,10 +12,10 @@ namespace ReverseCards.Presentation
     [RequireComponent(typeof(GreyboxGameView))]
     public sealed class GreyboxGameController : MonoBehaviour
     {
-        [SerializeField, Min(0)] private float aiDelay = 0.55f;
+        [SerializeField, Min(1.0f)] private float aiDelay = 1.25f;
         [SerializeField, Min(0)] private float actionDelay = 0.25f;
 
-        private readonly Queue<string> history = new Queue<string>();
+        private readonly Queue<Func<string>> history = new Queue<Func<string>>();
         private GreyboxGameView view;
         private MatchSession session;
         private CardId? selectedHand;
@@ -23,11 +23,15 @@ namespace ReverseCards.Presentation
         private bool locked;
         private AiDifficulty difficulty = AiDifficulty.Normal;
         private bool fast;
+        private bool menuOpen;
         private string notice = string.Empty;
 
         public GameState State => session?.State;
         public bool IsPresenting => view != null && view.Animator != null && view.Animator.IsPlaying;
-        public bool CanHumanAct => session != null && !locked && State.Phase == GamePhase.AwaitingAction &&
+        public bool MenuOpen => menuOpen;
+        public float AiDelaySeconds => Mathf.Max(1.25f, aiDelay);
+        private bool Paused => menuOpen || view.HelpVisible;
+        public bool CanHumanAct => session != null && !locked && !Paused && State.Phase == GamePhase.AwaitingAction &&
             State.CurrentPlayerId == PlayerId.Human;
 
         private void Awake()
@@ -36,7 +40,55 @@ namespace ReverseCards.Presentation
             view.Bind(this);
         }
 
-        private void Start() => Restart();
+        private void Start() => OpenMenu();
+
+        private void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (view.HelpVisible) CloseHelp();
+                else if (menuOpen) ContinueMatch();
+                else OpenMenu();
+            }
+        }
+
+        /// <summary>打开主菜单并暂停后续回合；已经结算的事件仍会完整同步。</summary>
+        public void OpenMenu()
+        {
+            menuOpen=true;
+            view.SetSettingsVisible(false);
+            view.SetMenuVisible(true,State!=null&&!State.IsEnded);
+            if(State!=null) view.LockInput();
+        }
+
+        /// <summary>继续尚未结束的当前进程对局，不重新发牌或改变规则快照。</summary>
+        public void ContinueMatch()
+        {
+            if(!menuOpen||State==null||State.IsEnded)return;
+            menuOpen=false; view.SetMenuVisible(false,false);
+            if(!IsPresenting) Refresh();
+        }
+
+        /// <summary>打开玩法说明并暂停下一次规则结算。</summary>
+        public void OpenHelp()
+        {
+            if(menuOpen||State==null)return;
+            view.SetHelpVisible(true); view.LockInput();
+        }
+
+        /// <summary>关闭玩法说明并恢复原来的回合流程。</summary>
+        public void CloseHelp()
+        {
+            view.SetHelpVisible(false);
+            if(State!=null&&!IsPresenting)Refresh();
+        }
+
+        /// <summary>语言切换后刷新当前公开快照，不推进回合。</summary>
+        public void RefreshLanguage()
+        {
+            if(State!=null&&!IsPresenting)Refresh();
+            view.UpdateSettings(difficulty,fast);
+        }
 
         /// <summary>使用新的随机种子重新开始一局。</summary>
         public void Restart() => StartMatch(Guid.NewGuid().GetHashCode());
@@ -58,10 +110,13 @@ namespace ReverseCards.Presentation
             history.Clear();
             notice = string.Empty;
             session = new MatchSession(seed, left, right);
+            menuOpen=false;
+            view.SetMenuVisible(false,false);
+            view.SetHelpVisible(false);
             view.SetSettingsVisible(false);
             view.ResetHandScroll();
             view.ShowDiscard(null);
-            AddLog($"新对局 · 种子 {seed}");
+            AddLog(()=>PrototypeLocale.Text("initialEvent"));
             locked = true;
             Refresh();
             StartCoroutine(DriveTurns());
@@ -196,6 +251,7 @@ namespace ReverseCards.Presentation
             if (afterHumanAction) yield return Wait(actionDelay);
             while (!State.IsEnded)
             {
+                while(Paused) yield return null;
                 if (State.Phase == GamePhase.AwaitingTurnStart)
                 {
                     ActionResult turn = session.BeginTurn();
@@ -215,7 +271,8 @@ namespace ReverseCards.Presentation
                     yield break;
                 }
 
-                yield return Wait(aiDelay);
+                yield return Wait(AiDelaySeconds);
+                while(Paused) yield return null;
                 ActionResult action = session.SubmitAiAction();
                 if (fast) Consume(action);
                 else yield return Present(action);
@@ -230,8 +287,13 @@ namespace ReverseCards.Presentation
         /// <returns>Unity 调度的等待协程。</returns>
         private IEnumerator Wait(float seconds)
         {
+            while(Paused) yield return null;
             if (fast || seconds <= 0) { yield return null; yield break; }
-            for (float elapsed = 0; elapsed < seconds && !fast; elapsed += Time.unscaledDeltaTime) yield return null;
+            for (float elapsed = 0; elapsed < seconds && !fast;)
+            {
+                if(!Paused) elapsed+=Time.unscaledDeltaTime;
+                yield return null;
+            }
         }
 
         /// <summary>在锁定真人输入的情况下顺序播放事件，并在结束或跳过时统一同步最终快照。</summary>
@@ -258,31 +320,29 @@ namespace ReverseCards.Presentation
                 switch (gameEvent)
                 {
                     case CardDrawn drawn:
-                        AddLog(drawn.PlayerId == PlayerId.Human ? $"你摸到 {GreyboxGameView.CardLabel(drawn.Card)}" :
-                            $"{GreyboxGameView.PlayerLabel(drawn.PlayerId)} 摸牌");
+                        AddLog(()=>drawn.PlayerId==PlayerId.Human?PrototypeLocale.Text("youDrew",GreyboxGameView.CardLabel(drawn.Card)):PrototypeLocale.Text("otherDrew",GreyboxGameView.PlayerLabel(drawn.PlayerId)));
                         break;
                     case CardDeployed deployed:
-                        AddLog($"{GreyboxGameView.PlayerLabel(deployed.PlayerId)} 上阵 {GreyboxGameView.CardLabel(deployed.Card)}");
+                        AddLog(()=>PrototypeLocale.Text("deployed",GreyboxGameView.PlayerLabel(deployed.PlayerId),GreyboxGameView.CardLabel(deployed.Card)));
                         break;
                     case AttackResolved attack:
-                        AddLog($"{GreyboxGameView.PlayerLabel(attack.AttackerId)} 的 {GreyboxGameView.CardLabel(attack.AttackerCard)} 攻击 " +
-                            $"{GreyboxGameView.PlayerLabel(attack.TargetId)} 的 {GreyboxGameView.CardLabel(attack.TargetCard)}");
+                        AddLog(()=>PrototypeLocale.Text("attacked",GreyboxGameView.PlayerLabel(attack.AttackerId),GreyboxGameView.CardLabel(attack.AttackerCard),GreyboxGameView.PlayerLabel(attack.TargetId),GreyboxGameView.CardLabel(attack.TargetCard)));
                         break;
                     case CardsDiscarded discarded:
                         view.ShowDiscard(discarded.Cards.LastOrDefault());
                         break;
                     case OrderReversed reversed:
                         notice = $"全局反转！{GreyboxGameView.OrderLabel(reversed.NewOrder)}";
-                        AddLog(notice);
+                        AddLog(()=>PrototypeLocale.Text("reversal")+GreyboxGameView.OrderLabel(reversed.NewOrder));
                         break;
                     case PlayerSkipped skipped:
-                        AddLog($"{GreyboxGameView.PlayerLabel(skipped.PlayerId)} 跳过");
+                        AddLog(()=>PrototypeLocale.Text("passed",GreyboxGameView.PlayerLabel(skipped.PlayerId)));
                         break;
                     case PlayerEliminated eliminated:
-                        AddLog($"{GreyboxGameView.PlayerLabel(eliminated.PlayerId)} 判负，移出 {eliminated.RemovedCards.Count} 张牌");
+                        AddLog(()=>PrototypeLocale.Text("eliminatedEvent",GreyboxGameView.PlayerLabel(eliminated.PlayerId)));
                         break;
                     case PlayersWon won:
-                        AddLog($"胜者：{string.Join("、", won.WinnerIds.Select(GreyboxGameView.PlayerLabel))}");
+                        AddLog(()=>PrototypeLocale.Text("winners",string.Join(PrototypeLocale.Text("nameSeparator"),won.WinnerIds.Select(GreyboxGameView.PlayerLabel)),State.TurnNumber));
                         break;
                 }
             }
@@ -290,8 +350,8 @@ namespace ReverseCards.Presentation
         }
 
         /// <summary>保留最近的公开事件，避免长局导致界面日志无限增长。</summary>
-        /// <param name="message">公开事件文本。</param>
-        private void AddLog(string message)
+        /// <param name="message">按当前语言生成公开事件文本的函数。</param>
+        private void AddLog(Func<string> message)
         {
             history.Enqueue(message);
             if (history.Count > 6) history.Dequeue();
@@ -306,6 +366,6 @@ namespace ReverseCards.Presentation
 
         /// <summary>将真人可见快照和交互锁同步至界面。</summary>
         private void Refresh() => view.Render(session.HumanObservation, CanHumanAct, selectedHand, selectedField,
-            notice, string.Join("\n", history.Reverse()));
+            notice, string.Join("\n", history.Reverse().Select(message=>message())));
     }
 }

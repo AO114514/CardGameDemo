@@ -50,6 +50,34 @@ namespace ReverseCards.Presentation
         [SerializeField] private OrderIndicator orderIndicator;
         [SerializeField] private ResultPanel resultView;
         [SerializeField] private PresentationAnimator animator;
+        [SerializeField] private Text roundLabel;
+        [SerializeField] private Text removedLabel;
+        [SerializeField] private Text centerHint;
+        [SerializeField] private Text[] fieldCounts;
+        [SerializeField] private Text[] turnTags;
+        [SerializeField] private Text[] handCounts;
+        [SerializeField] private Image[] miniBacks;
+        [SerializeField] private GameObject mainMenu;
+        [SerializeField] private GameObject creditsPanel;
+        [SerializeField] private Button newGameButton;
+        [SerializeField] private Button continueButton;
+        [SerializeField] private Button menuQuitButton;
+        [SerializeField] private Button creditsButton;
+        [SerializeField] private Button creditsBackButton;
+        [SerializeField] private Button menuButton;
+        [SerializeField] private Button helpButton;
+        [SerializeField] private Button languageButton;
+        [SerializeField] private GameObject languagePanel;
+        [SerializeField] private Button[] languageOptions;
+        [SerializeField] private Text ownHandCount;
+        [SerializeField] private Button helpClose;
+        [SerializeField] private Button helpPrevious;
+        [SerializeField] private Button helpNext;
+        [SerializeField] private GameObject helpPanel;
+        [SerializeField] private Text helpText;
+        [SerializeField] private GameObject reversalPanel;
+        [SerializeField] private Text reversalText;
+        private int helpPage;
 
         private readonly List<Button> handButtons = new List<Button>();
         private readonly Dictionary<Button, Text> buttonLabels = new Dictionary<Button, Text>();
@@ -57,9 +85,11 @@ namespace ReverseCards.Presentation
         private Font runtimeFont;
         private Func<GameObject, Transform, GameObject> instantiateField;
         public PresentationAnimator Animator => animator;
-        public RectTransform DrawAnchor => (RectTransform)drawLabel.transform.parent;
-        public RectTransform DiscardAnchor => (RectTransform)discardLabel.transform.parent;
+        public RectTransform DrawAnchor => (RectTransform)drawLabel.transform.parent.Find("PileIcon");
+        public RectTransform DiscardAnchor => (RectTransform)discardLabel.transform.parent.Find("PileIcon");
         public RectTransform NoticeAnchor => noticeLabel.rectTransform;
+        public bool HelpVisible => helpPanel.activeSelf;
+        public RectTransform ReversalAnchor => reversalText.rectTransform;
 
         /// <summary>连接动作表现组件与按类型排列的音效资源。</summary>
         /// <param name="clips">事件音效剪辑。</param>
@@ -67,6 +97,14 @@ namespace ReverseCards.Presentation
         {
             animator = gameObject.AddComponent<PresentationAnimator>();
             animator.Configure(this, cardPrefab, clips);
+        }
+
+        /// <summary>为语言切换按钮配置网页原型的地球仪图标。</summary><param name="sprite">地球仪精灵。</param>
+        public void ConfigureGlobe(Sprite sprite)
+        {
+            Label(languageButton).text=string.Empty;
+            Image icon=Background(Rect(languageButton.transform,"GlobeIcon",new Vector2(.18f,.17f),new Vector2(.82f,.83f)),Paper);
+            icon.sprite=sprite; icon.type=Image.Type.Simple; icon.preserveAspect=true;
         }
 
         /// <summary>按座位和场位名称重新关联预制件实例，避免重新保存嵌套预制件时引用丢失或错位。</summary>
@@ -94,7 +132,11 @@ namespace ReverseCards.Presentation
         /// <returns>牌移动的起点或终点。</returns>
         public RectTransform HandAnchor(PlayerId player, CardId? cardId = null)
         {
-            if (player != PlayerId.Human) return playerLabels[(int)player].rectTransform;
+            if (player != PlayerId.Human)
+            {
+                Image first = miniBacks[((int)player - 1) * 7];
+                return first.gameObject.activeSelf ? first.rectTransform : playerLabels[(int)player].rectTransform;
+            }
             if (cardId.HasValue)
             {
                 Button match = handButtons.FirstOrDefault(button => button.gameObject.activeSelf && button.name == $"Hand_{cardId.Value.Value}");
@@ -135,6 +177,9 @@ namespace ReverseCards.Presentation
         /// <param name="card">最近进入弃牌堆的公开牌，空值表示牌堆为空。</param>
         public void ShowDiscard(Card card)
         {
+            var icon=discardFaceLabel.transform.parent.GetComponent<Image>();
+            icon.sprite=card==null?fieldPrefab.GetComponent<CardView>().EmptySprite:roundedSprite;
+            icon.color=card==null?Color.white:Paper;
             discardFaceLabel.text = card == null ? string.Empty : CardLabel(card);
             discardFaceLabel.color = card != null && card.Color == CardColor.Red ? Red : Ink;
         }
@@ -143,6 +188,15 @@ namespace ReverseCards.Presentation
         /// <param name="order">反转后的正式牌序。</param>
         public void ShowOrderNotice(OrderDirection order)
         { orderIndicator.Render(order); ShowNotice($"全局反转！{OrderLabel(order)}"); }
+
+        /// <summary>设置与网页原型一致的全桌反转遮罩。</summary>
+        /// <param name="visible">是否显示遮罩。</param><param name="order">反转后牌序。</param>
+        public void ShowReversal(bool visible, OrderDirection order = OrderDirection.Ascending)
+        {
+            reversalText.text = "↻\n"+PrototypeLocale.Text("reversal")+"\n"+PrototypeLocale.Text(order==OrderDirection.Ascending?"reverseToAscending":"reverseToDescending");
+            reversalPanel.SetActive(visible);
+            if(!visible){CanvasGroup group=reversalPanel.GetComponent<CanvasGroup>();if(group!=null)group.alpha=1; reversalText.rectTransform.localScale=Vector3.one; reversalText.rectTransform.localRotation=Quaternion.identity;}
+        }
 
         /// <summary>配置正式场景所使用的字体、美术和通用预制件。</summary>
         /// <param name="font">可随工程分发的中文字体。</param>
@@ -166,45 +220,74 @@ namespace ReverseCards.Presentation
             instantiateField = instantiate;
             Font font = presentationFont != null ? presentationFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             RectTransform root = Rect(transform, "Table", Vector2.zero, Vector2.one);
-            Image table = Background(root, Color.white);
-            table.sprite = tableSprite;
-            table.type = Image.Type.Simple;
+            Background(root, Backdrop);
+            RectTransform board = Rect(root, "BoardFrame", new Vector2(0.096f, 0.058f), new Vector2(0.904f, 0.90f));
+            Image frame = Background(board, new Color32(52, 42, 74, 255));
+            var shadow = frame.gameObject.AddComponent<Shadow>(); shadow.effectColor = new Color32(21, 21, 41, 255); shadow.effectDistance = new Vector2(0, -10);
+            Background(Rect(board, "GoldFrame", Vector2.zero, Vector2.one, 7), new Color32(206, 153, 104, 255));
+            Background(Rect(board, "WoodFrame", Vector2.zero, Vector2.one, 13), new Color32(141, 101, 78, 255));
+            Image table = Background(Rect(board, "Felt", Vector2.zero, Vector2.one, 20), Color.white);
+            table.sprite = tableSprite; table.type = Image.Type.Simple;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 position = new[] { new Vector2(.29f,.70f), new Vector2(.64f,.62f), new Vector2(.04f,.10f), new Vector2(.85f,.10f) }[i];
+                Text decoration = Text(Rect(board, $"SuitDecoration_{i}", position, position + new Vector2(.13f,.24f)), font, new[] { "♠", "♥", "♣", "♦" }[i], 150);
+                decoration.color = new Color(0.83f, 0.91f, 0.81f, 0.07f); decoration.transform.localRotation = Quaternion.Euler(0, 0, i % 2 == 0 ? 18 : -18);
+            }
             playerPanels = new Image[GameState.PlayerCount];
             playerLabels = new Text[GameState.PlayerCount];
             playerAreas = new PlayerArea[GameState.PlayerCount];
             fieldButtons = new Button[GameState.PlayerCount * PlayerState.FieldCapacity];
+            fieldCounts = new Text[3]; turnTags = new Text[3]; handCounts = new Text[3]; miniBacks = new Image[14];
 
-            Text(Rect(root, "Title", new Vector2(0.02f, 0.91f), new Vector2(0.5f, 0.995f)), font,
-                "三人反转牌  /  REVERSE CARDS", 42, TextAnchor.MiddleLeft);
-            restartButton = Button(Rect(root, "Restart", new Vector2(0.73f, 0.925f), new Vector2(0.85f, 0.99f), 4), font, "重新开局", 25);
-            settingsButton = Button(Rect(root, "Settings", new Vector2(0.86f, 0.925f), new Vector2(0.98f, 0.99f), 4), font, "设置", 25);
+            RectTransform brand = Rect(root, "Brand", new Vector2(.10f,.915f), new Vector2(.14f,.982f));
+            Background(brand, Paper); brand.localRotation = Quaternion.Euler(0,0,8);
+            Text brandSuit = Text(Rect(brand,"BrandSuit",Vector2.zero,Vector2.one,5),font,"♠",46); brandSuit.color = new Color32(58,49,93,255);
+            Text brandHeart = Text(Rect(brand,"BrandHeart",new Vector2(.52f,.02f),new Vector2(.98f,.45f)),font,"♥",25); brandHeart.color = Red;
+            Text(Rect(root, "Title", new Vector2(.148f,.946f), new Vector2(.45f,.991f)), font,"三人反转牌", 43, TextAnchor.MiddleLeft);
+            Text subtitle = Text(Rect(root,"Subtitle",new Vector2(.148f,.915f),new Vector2(.45f,.949f)),font,"REVERSE CARDS  ·  PvE",19,TextAnchor.MiddleLeft); subtitle.color = Selected;
+            roundLabel = Text(Rect(root,"Round",new Vector2(.52f,.928f),new Vector2(.60f,.973f)),font,"第 1 回合",22);
+            menuButton = Button(Rect(root,"MainMenuButton",new Vector2(.60f,.924f),new Vector2(.654f,.977f),3),font,"菜单",22);
+            helpButton = Button(Rect(root,"Help",new Vector2(.656f,.924f),new Vector2(.72f,.977f),3),font,"玩法",22);
+            languageButton = Button(Rect(root,"Language",new Vector2(.722f,.924f),new Vector2(.758f,.977f),3),font,"◎",26);
+            settingsButton = Button(Rect(root,"Settings",new Vector2(.76f,.924f),new Vector2(.817f,.977f),3),font,"设置",20);
+            restartButton = Button(Rect(root,"Restart",new Vector2(.82f,.924f),new Vector2(.904f,.977f),3),font,"重新开局",22);
 
-            CreateOpponent(root, font, PlayerId.Left, new Vector2(0.02f, 0.52f), new Vector2(0.32f, 0.91f));
-            CreateOpponent(root, font, PlayerId.Right, new Vector2(0.68f, 0.52f), new Vector2(0.98f, 0.91f));
-            RectTransform center = Rect(root, "Center", new Vector2(0.33f, 0.49f), new Vector2(0.67f, 0.91f), 4);
-            Background(center, Panel);
-            RectTransform order = Rect(center, "OrderIndicator", new Vector2(0.02f, 0.77f), new Vector2(0.98f, 0.98f), 6);
+            CreateOpponent(root, font, PlayerId.Left, new Vector2(.115f,.40f), new Vector2(.365f,.70f));
+            CreateOpponent(root, font, PlayerId.Right, new Vector2(.635f,.40f), new Vector2(.885f,.70f));
+            RectTransform center = Rect(root, "Center", new Vector2(.374f,.38f), new Vector2(.626f,.74f), 4);
+            RectTransform order = Rect(center, "OrderIndicator", new Vector2(0.02f, 0.78f), new Vector2(0.98f, 0.98f), 6);
             Image orderBackground = Background(order, Selected);
-            orderLabel = Text(Rect(order, "Order", Vector2.zero, Vector2.one, 6), font, "正序  2 < ... < A", 35);
+            Text orderIcon=Text(Rect(order,"OrderIcon",new Vector2(.02f,.08f),new Vector2(.13f,.92f)),font,"↻",42); orderIcon.color=Ink;
+            Text orderCaption=Text(Rect(order,"OrderCaption",new Vector2(.15f,.55f),new Vector2(.49f,.97f)),font,"全局牌序",16,TextAnchor.MiddleLeft); orderCaption.color=Ink;
+            orderLabel = Text(Rect(order,"Order",new Vector2(.15f,.05f),new Vector2(.49f,.57f)),font,"正序",32,TextAnchor.MiddleLeft);
+            Text orderRange=Text(Rect(order,"OrderRange",new Vector2(.50f,.08f),new Vector2(.97f,.92f)),font,"2 < 3 < … < A",22,TextAnchor.MiddleRight); orderRange.color=Ink;
             orderIndicator = order.gameObject.AddComponent<OrderIndicator>();
-            orderIndicator.Configure(orderLabel, orderBackground);
+            orderIndicator.Configure(orderLabel,orderBackground,orderCaption,orderRange);
             orderIndicator.Render(OrderDirection.Ascending);
-            drawLabel = CreatePile(center, font, "DrawPile", new Vector2(0.08f, 0.39f), new Vector2(0.45f, 0.75f), "摸牌堆\n39");
-            discardLabel = CreatePile(center, font, "DiscardPile", new Vector2(0.55f, 0.39f), new Vector2(0.92f, 0.75f), "弃牌堆\n0");
-            turnLabel = Text(Rect(center, "CurrentTurn", new Vector2(0.02f, 0.26f), new Vector2(0.98f, 0.39f)), font, "等待开始", 32);
-            noticeLabel = Text(Rect(center, "Notice", new Vector2(0.02f, 0.12f), new Vector2(0.98f, 0.26f)), font, "", 32);
+            drawLabel = CreatePile(center, font, "DrawPile", new Vector2(.23f,.40f), new Vector2(.48f,.76f), "摸牌堆 39");
+            discardLabel = CreatePile(center, font, "DiscardPile", new Vector2(.52f,.40f), new Vector2(.77f,.76f), "弃牌堆 0");
+            turnLabel = Text(Rect(center, "CurrentTurn", new Vector2(.02f,.28f), new Vector2(.98f,.40f)), font, "等待开始", 30);
+            turnLabel.color = new Color32(255,241,189,255);
+            centerHint = Text(Rect(center,"CenterHint",new Vector2(.02f,.16f),new Vector2(.98f,.28f)),font,"选择手牌上阵，或选择场牌攻击。",19);
+            noticeLabel = Text(Rect(center, "Notice", new Vector2(0.02f, 0.10f), new Vector2(0.98f, 0.16f)), font, "", 17);
             noticeLabel.color = Selected;
-            skipsLabel = Text(Rect(center, "Skips", new Vector2(0.02f, 0.01f), new Vector2(0.98f, 0.12f)), font, "连续跳过 0/2", 23);
+            RectTransform meter = Rect(center,"SkipMeter",new Vector2(.30f,.005f),new Vector2(.70f,.095f)); Background(meter,new Color32(20,63,74,255));
+            skipsLabel = Text(Rect(meter,"Skips",Vector2.zero,Vector2.one),font,"连续跳过  ●●  0/2",18);
 
-            RectTransform log = Rect(root, "Log", new Vector2(0.02f, 0.34f), new Vector2(0.98f, 0.49f), 4);
-            Background(log, Panel);
-            Text(Rect(log, "Heading", new Vector2(0.015f, 0), new Vector2(0.13f, 1)), font, "行动日志", 24);
-            logLabel = Text(Rect(log, "Entries", new Vector2(0.14f, 0.03f), new Vector2(0.99f, 0.97f)), font,
-                "新对局", 20, TextAnchor.UpperLeft);
+            logLabel = Text(Rect(root,"Entries",new Vector2(.10f,.012f),new Vector2(.63f,.052f)),font,"•  牌局已准备。",17,TextAnchor.MiddleLeft);
+            Text legend = Text(Rect(root,"Legend",new Vector2(.63f,.012f),new Vector2(.81f,.052f)),font,"▢ 可上阵   ▢ 可攻击  ·",17); legend.color = Selected;
+            removedLabel = Text(Rect(root,"Removed",new Vector2(.81f,.012f),new Vector2(.905f,.052f)),font,"移出 0 张",17);
 
             CreateHuman(root, font);
             CreateSettings(root, font);
             CreateResult(root, font);
+            CreateMenus(root, font);
+            RectTransform languages=Rect(root,"LanguageOptions",new Vector2(.69f,.76f),new Vector2(.80f,.92f));
+            Image lb=Background(languages,Backdrop); lb.raycastTarget=true; languagePanel=languages.gameObject;
+            languageOptions=new Button[3];
+            for(int i=0;i<3;i++)languageOptions[i]=Button(Rect(languages,$"Language_{i}",new Vector2(.04f,1-(i+1)/3f),new Vector2(.96f,1-i/3f),4),font,new[]{"简体中文","English","日本語"}[i],20);
+            languagePanel.SetActive(false);
             instantiateField = null;
         }
 
@@ -218,13 +301,19 @@ namespace ReverseCards.Presentation
         {
             RectTransform panel = Rect(root, $"Player_{player}", min, max, 4);
             playerPanels[(int)player] = Background(panel, Panel);
-            playerLabels[(int)player] = Text(Rect(panel, "Status", new Vector2(0.28f, 0.73f), new Vector2(0.96f, 0.98f)),
-                font, PlayerLabel(player), 30, TextAnchor.MiddleLeft);
-            CreatePlayerArea(panel, player, new Vector2(0.04f, 0.68f), new Vector2(0.27f, 0.99f));
-            Image hiddenHand = Background(Rect(panel, "HiddenHand", new Vector2(0.76f, 0.57f), new Vector2(0.92f, 0.73f)), Color.white);
-            hiddenHand.sprite = cardBack; hiddenHand.type = Image.Type.Simple; hiddenHand.preserveAspect = true;
-            Text(Rect(panel, "FieldHeading", new Vector2(0.02f, 0.55f), new Vector2(0.98f, 0.72f)), font, "场牌（公开）", 24);
-            CreateFields(panel, font, player, 0.08f, 0.92f, 0.10f, 0.55f);
+            playerLabels[(int)player] = Text(Rect(panel, "Status", new Vector2(.23f,.73f), new Vector2(.72f,.97f)), font, PlayerLabel(player), 24, TextAnchor.MiddleLeft);
+            CreatePlayerArea(panel, player, new Vector2(.04f,.73f), new Vector2(.21f,.97f));
+            turnTags[(int)player] = Text(Rect(panel,"TurnTag",new Vector2(.73f,.78f),new Vector2(.97f,.93f)),font,"",17);
+            Text(Rect(panel,"FieldHeading",new Vector2(.04f,.61f),new Vector2(.45f,.72f)),font,"场牌区",18,TextAnchor.MiddleLeft);
+            fieldCounts[(int)player] = Text(Rect(panel,"FieldCount",new Vector2(.70f,.61f),new Vector2(.96f,.72f)),font,"0/3",18,TextAnchor.MiddleRight);
+            CreateFields(panel, font, player, .19f, .81f, .19f, .60f);
+            for (int i = 0; i < 7; i++)
+            {
+                Image mini = Background(Rect(panel,$"MiniBack_{i}",new Vector2(.22f+i*.033f,.045f),new Vector2(.27f+i*.033f,.16f)),Color.white);
+                mini.sprite = cardBack; mini.type = Image.Type.Simple; mini.preserveAspect = true; mini.transform.localRotation = Quaternion.Euler(0,0,(3-i)*5);
+                miniBacks[((int)player-1)*7+i]=mini;
+            }
+            handCounts[(int)player] = Text(Rect(panel,"HandCount",new Vector2(.53f,.04f),new Vector2(.89f,.16f)),font,"手牌 5 张",18,TextAnchor.MiddleLeft);
         }
 
         /// <summary>创建真人面板、三个场位、可横向滚动的手牌及行动按钮。</summary>
@@ -232,18 +321,20 @@ namespace ReverseCards.Presentation
         /// <param name="font">界面字体。</param>
         private void CreateHuman(RectTransform root, Font font)
         {
-            RectTransform panel = Rect(root, "Player_Human", new Vector2(0.02f, 0.015f), new Vector2(0.98f, 0.34f), 4);
-            playerPanels[0] = Background(panel, Panel);
-            playerLabels[0] = Text(Rect(panel, "Status", new Vector2(0.09f, 0.68f), new Vector2(0.28f, 0.99f)), font, "你", 30, TextAnchor.MiddleLeft);
-            CreatePlayerArea(panel, PlayerId.Human, new Vector2(0.015f, 0.62f), new Vector2(0.085f, 0.99f));
-            CreateFields(panel, font, PlayerId.Human, 0.30f, 0.49f, 0.58f, 0.99f);
+            RectTransform panel = Rect(root, "Player_Human", new Vector2(.115f,.08f), new Vector2(.885f,.375f), 4);
+            playerPanels[0] = Background(panel, new Color32(32,56,75,255));
+            playerLabels[0] = Text(Rect(panel,"Status",new Vector2(.085f,.60f),new Vector2(.23f,.96f)),font,"你",25,TextAnchor.MiddleLeft);
+            CreatePlayerArea(panel, PlayerId.Human, new Vector2(.018f,.62f), new Vector2(.078f,.95f));
+            turnTags[0] = Text(Rect(panel,"TurnTag",new Vector2(.20f,.76f),new Vector2(.29f,.94f)),font,"",17);
+            Text(Rect(panel,"FieldHeading",new Vector2(.35f,.89f),new Vector2(.52f,.99f)),font,"场牌区",18,TextAnchor.MiddleLeft);
+            fieldCounts[0] = Text(Rect(panel,"FieldCount",new Vector2(.50f,.89f),new Vector2(.57f,.99f)),font,"0/3",18,TextAnchor.MiddleRight);
+            CreateFields(panel,font,PlayerId.Human,.35f,.57f,.47f,.89f);
             RectTransform actions = Rect(panel, "ActionPanel", Vector2.zero, Vector2.one);
-            hintLabel = Text(Rect(actions, "Hint", new Vector2(0.52f, 0.58f), new Vector2(0.99f, 0.99f), 6), font,
-                "选择手牌或场牌", 27);
-            handLabel = Text(Rect(panel, "HandHeading", new Vector2(0.015f, 0.44f), new Vector2(0.77f, 0.58f)), font,
-                "我的手牌", 24, TextAnchor.MiddleLeft);
-            RectTransform scroll = Rect(panel, "HandScroll", new Vector2(0.015f, 0.04f), new Vector2(0.77f, 0.44f), 3);
-            Image scrollBackground = Background(scroll, Backdrop);
+            hintLabel = Text(Rect(actions,"Hint",new Vector2(.86f,.14f),new Vector2(.98f,.35f),6),font,"每回合一次行动",16);
+            handLabel = Text(Rect(panel,"HandHeading",new Vector2(.015f,.415f),new Vector2(.35f,.495f)),font,"我的手牌",18,TextAnchor.MiddleLeft);
+            ownHandCount=Text(Rect(panel,"OwnHandCount",new Vector2(.65f,.415f),new Vector2(.84f,.495f)),font,"0 张",18,TextAnchor.MiddleRight);
+            RectTransform scroll = Rect(panel,"HandScroll",new Vector2(.015f,.025f),new Vector2(.84f,.42f),3);
+            Image scrollBackground = Background(scroll, new Color(0,0,0,0));
             scrollBackground.raycastTarget = true;
             scroll.gameObject.AddComponent<RectMask2D>();
             handScroll = scroll.gameObject.AddComponent<ScrollRect>();
@@ -255,10 +346,11 @@ namespace ReverseCards.Presentation
             handContent = Rect(scroll, "HandContent", new Vector2(0, 0), new Vector2(0, 1));
             handContent.pivot = new Vector2(0, 0.5f);
             handScroll.content = handContent;
-            skipButton = Button(Rect(actions, "Skip", new Vector2(0.79f, 0.24f), new Vector2(0.99f, 0.46f), 4), font, "跳过回合", 28);
+            skipButton = Button(Rect(actions, "Skip", new Vector2(.86f,.52f),new Vector2(.98f,.73f),4),font,"跳过回合",25);
             skipButton.image.color = Selected;
             Label(skipButton).color = Ink;
-            cancelButton = Button(Rect(actions, "Cancel", new Vector2(0.79f, 0.04f), new Vector2(0.99f, 0.24f), 4), font, "取消选择", 24);
+            cancelButton = Button(Rect(actions,"Cancel",new Vector2(.86f,.36f),new Vector2(.98f,.51f),4),font,"取消选择",18);
+            cancelButton.image.color = new Color(0,0,0,0);
             actionPanel = actions.gameObject.AddComponent<ActionPanel>();
             actionPanel.Configure(skipButton, cancelButton, hintLabel);
         }
@@ -308,10 +400,9 @@ namespace ReverseCards.Presentation
         private Text CreatePile(RectTransform parent, Font font, string name, Vector2 min, Vector2 max, string value)
         {
             RectTransform pile = Rect(parent, name, min, max, 5);
-            Background(pile, Slot);
-            Text count = Text(Rect(pile, "Label", new Vector2(0.43f, 0), Vector2.one, 5), font, value, 29);
-            Image icon = Background(Rect(pile, "PileIcon", new Vector2(0.07f, 0.12f), new Vector2(0.43f, 0.88f)), Color.white);
-            icon.sprite = name == "DrawPile" ? cardBack : roundedSprite;
+            Text count = Text(Rect(pile,"Label",new Vector2(0,0),new Vector2(1,.23f)),font,value,18); count.color = Selected;
+            Image icon = Background(Rect(pile,"PileIcon",new Vector2(.22f,.26f),new Vector2(.78f,.99f)),Color.white);
+            icon.sprite = name == "DrawPile" ? cardBack : fieldPrefab.GetComponent<CardView>().EmptySprite;
             icon.type = Image.Type.Simple; icon.preserveAspect = true;
             if (name == "DiscardPile") discardFaceLabel = Text(Rect(icon.transform, "DiscardFace", Vector2.zero, Vector2.one, 4), font, string.Empty, 23);
             return count;
@@ -350,6 +441,70 @@ namespace ReverseCards.Presentation
             resultPanel.SetActive(false);
         }
 
+        /// <summary>创建启动菜单、制作人员页、翻页玩法说明和全局反转遮罩。</summary>
+        /// <param name="root">界面根节点。</param><param name="font">界面字体。</param>
+        private void CreateMenus(RectTransform root, Font font)
+        {
+            RectTransform reversal = Rect(root,"ReversalOverlay",new Vector2(.096f,.058f),new Vector2(.904f,.90f));
+            Background(reversal,new Color32(33,19,64,156)); reversalPanel = reversal.gameObject;
+            reversalText = Text(Rect(reversal,"ReverseBurst",new Vector2(.14f,.20f),new Vector2(.86f,.82f)),font,"↻\n全局反转！",90);
+            reversalText.color = new Color32(255,245,203,255); reversalPanel.SetActive(false);
+
+            RectTransform menu = Rect(root,"MainMenu",Vector2.zero,Vector2.one);
+            Image menuBackground = Background(menu,Backdrop); menuBackground.raycastTarget = true;
+            Canvas mc = menu.gameObject.AddComponent<Canvas>(); mc.overrideSorting = true; mc.sortingOrder = 30; menu.gameObject.AddComponent<GraphicRaycaster>();
+            mainMenu = menu.gameObject;
+            RectTransform menuTable = Rect(menu,"MenuFelt",new Vector2(.17f,.12f),new Vector2(.83f,.89f));
+            Image felt = Background(menuTable,Color.white); felt.sprite = tableSprite; felt.type = Image.Type.Simple;
+            Text title = Text(Rect(menu,"MenuTitle",new Vector2(.22f,.68f),new Vector2(.78f,.86f)),font,"♠  三人反转牌  ♥",72); title.color=Paper;
+            Text sub = Text(Rect(menu,"MenuSubtitle",new Vector2(.28f,.61f),new Vector2(.72f,.69f)),font,"REVERSE CARDS  ·  PvE",27); sub.color=Selected;
+            newGameButton = Button(Rect(menu,"NewGame",new Vector2(.39f,.49f),new Vector2(.61f,.57f),5),font,"新游戏",34);
+            newGameButton.image.color = Selected; Label(newGameButton).color=Ink;
+            continueButton = Button(Rect(menu,"ContinueGame",new Vector2(.39f,.39f),new Vector2(.61f,.47f),5),font,"继续游戏",30);
+            menuQuitButton = Button(Rect(menu,"MenuQuit",new Vector2(.39f,.29f),new Vector2(.61f,.37f),5),font,"退出游戏",30);
+            creditsButton = Button(Rect(menu,"Credits",new Vector2(.39f,.19f),new Vector2(.61f,.27f),5),font,"制作人员",30);
+            RectTransform credits=Rect(menu,"CreditsPanel",new Vector2(.30f,.26f),new Vector2(.70f,.72f));
+            Image cb=Background(credits,Paper); cb.raycastTarget=true; creditsPanel=credits.gameObject;
+            Text ct=Text(Rect(credits,"CreditsText",new Vector2(.08f,.28f),new Vector2(.92f,.93f)),font,"制作人员\n\nH.S.\nChatGPT",43); ct.color=Ink;
+            creditsBackButton=Button(Rect(credits,"CreditsBack",new Vector2(.30f,.07f),new Vector2(.70f,.23f)),font,"返回",25); creditsPanel.SetActive(false);
+
+            RectTransform help=Rect(root,"HelpPanel",new Vector2(.26f,.22f),new Vector2(.74f,.80f));
+            Image hb=Background(help,Paper); hb.raycastTarget=true; helpPanel=help.gameObject;
+            Canvas hc=help.gameObject.AddComponent<Canvas>(); hc.overrideSorting=true; hc.sortingOrder=25; help.gameObject.AddComponent<GraphicRaycaster>();
+            Text heading=Text(Rect(help,"HelpHeading",new Vector2(.06f,.85f),new Vector2(.78f,.97f)),font,"♠　玩法说明",32,TextAnchor.MiddleLeft); heading.color=Ink;
+            helpClose=Button(Rect(help,"HelpClose",new Vector2(.86f,.84f),new Vector2(.96f,.97f)),font,"×",30);
+            helpText=Text(Rect(help,"HelpText",new Vector2(.07f,.19f),new Vector2(.93f,.82f),10),font,"",30); helpText.color=Ink;
+            helpPrevious=Button(Rect(help,"HelpPrevious",new Vector2(.08f,.05f),new Vector2(.32f,.16f)),font,"上一页",24);
+            helpNext=Button(Rect(help,"HelpNext",new Vector2(.68f,.05f),new Vector2(.92f,.16f)),font,"下一页",24);
+            helpPanel.SetActive(false); mainMenu.SetActive(false);
+        }
+
+        /// <summary>显示或关闭主菜单，只有尚未结束的对局才允许继续。</summary>
+        /// <param name="visible">主菜单是否显示。</param><param name="canContinue">是否存在可继续的对局。</param>
+        public void SetMenuVisible(bool visible, bool canContinue)
+        {
+            creditsPanel.SetActive(false); mainMenu.SetActive(visible); continueButton.interactable=canContinue;
+            if (visible) { helpPanel.SetActive(false); languagePanel.SetActive(false); }
+        }
+
+        /// <summary>打开或关闭玩法说明，打开时从第一页开始。</summary>
+        /// <param name="visible">是否显示玩法说明。</param>
+        public void SetHelpVisible(bool visible)
+        {
+            helpPanel.SetActive(visible);
+            if (visible) { helpPage=0; UpdateHelp(0); }
+        }
+
+        /// <summary>按指定方向翻阅规则说明页。</summary>
+        /// <param name="direction">翻页方向。</param>
+        private void UpdateHelp(int direction)
+        {
+            string[] illustrations={"♠　♥　♣　♦","＋　→　▢","♠7　→　▢","♥10　→　♠7","♥8　↔　♠8","✦　→　♠K","●　●　○","♥　♥　♥","0　＋　0"};
+            helpPage=Mathf.Clamp(helpPage+direction,0,8); int page=helpPage+1;
+            helpText.text=$"{page} / 9　{PrototypeLocale.Text($"t{page}Title")}\n\n{PrototypeLocale.Text($"t{page}Intro")}\n\n{illustrations[helpPage]}\n\n{PrototypeLocale.Text($"t{page}Note")}";
+            helpPrevious.interactable=helpPage>0; helpNext.interactable=helpPage<8;
+        }
+
         /// <summary>绑定控制器输入，并统一使用随工程分发的中文字体。</summary>
         /// <param name="gameController">负责回合及合法行动的控制器。</param>
         public void Bind(GreyboxGameController gameController)
@@ -374,6 +529,37 @@ namespace ReverseCards.Presentation
             difficultyButton.onClick.AddListener(controller.ToggleDifficulty);
             speedButton.onClick.AddListener(controller.ToggleSpeed);
             quitButton.onClick.AddListener(controller.Quit);
+            menuButton.onClick.AddListener(controller.OpenMenu);
+            newGameButton.onClick.AddListener(controller.Restart);
+            continueButton.onClick.AddListener(controller.ContinueMatch);
+            menuQuitButton.onClick.AddListener(controller.Quit);
+            creditsButton.onClick.AddListener(() => creditsPanel.SetActive(true));
+            creditsBackButton.onClick.AddListener(() => creditsPanel.SetActive(false));
+            helpButton.onClick.AddListener(controller.OpenHelp);
+            helpClose.onClick.AddListener(controller.CloseHelp);
+            helpPrevious.onClick.AddListener(() => UpdateHelp(-1)); helpNext.onClick.AddListener(() => UpdateHelp(1));
+            languageButton.onClick.AddListener(()=>languagePanel.SetActive(!languagePanel.activeSelf));
+            for(int i=0;i<3;i++){int index=i;languageOptions[i].onClick.AddListener(()=>{PrototypeLocale.Select(index);languagePanel.SetActive(false);ApplyLanguage();controller.RefreshLanguage();});}
+            ApplyLanguage();
+        }
+
+        /// <summary>同步标题、菜单及其他不依赖规则快照的翻译文字。</summary>
+        private void ApplyLanguage()
+        {
+            Transform root=transform.Find("Table");
+            root.Find("Title").GetComponent<Text>().text=PrototypeLocale.Text("title");
+            Label(helpButton).text=PrototypeLocale.Text("help"); Label(restartButton).text=PrototypeLocale.Text("restart");
+            Label(menuButton).text=PrototypeLocale.Choose("菜单","Menu","メニュー"); Label(settingsButton).text=PrototypeLocale.Choose("设置","Settings","設定");
+            Label(newGameButton).text=PrototypeLocale.Choose("新游戏","New game","新規ゲーム"); Label(continueButton).text=PrototypeLocale.Choose("继续游戏","Continue","続ける");
+            Label(menuQuitButton).text=PrototypeLocale.Choose("退出游戏","Quit","終了"); Label(creditsButton).text=PrototypeLocale.Choose("制作人员","Credits","制作スタッフ");
+            Label(creditsBackButton).text=PrototypeLocale.Choose("返回","Back","戻る"); Label(helpPrevious).text=PrototypeLocale.Text("previous"); Label(helpNext).text=PrototypeLocale.Text("next");
+            Label(resultRestartButton).text=PrototypeLocale.Text("playAgain"); Label(cancelButton).text=PrototypeLocale.Text("cancel");
+            root.Find("Legend").GetComponent<Text>().text=$"▢ {PrototypeLocale.Text("canDeploy")}   ▢ {PrototypeLocale.Text("canAttack")}  ·";
+            root.Find("MainMenu/MenuTitle").GetComponent<Text>().text="♠  "+PrototypeLocale.Text("title")+"  ♥";
+            root.Find("MainMenu/CreditsPanel/CreditsText").GetComponent<Text>().text=PrototypeLocale.Choose("制作人员","Credits","制作スタッフ")+"\n\nH.S.\nChatGPT";
+            root.Find("HelpPanel/HelpHeading").GetComponent<Text>().text=PrototypeLocale.Text("tutorialHeading");
+            for(int i=0;i<3;i++)root.Find($"Player_{(PlayerId)i}/FieldHeading").GetComponent<Text>().text=PrototypeLocale.Text("field");
+            if(helpPanel.activeSelf)UpdateHelp(0);
         }
 
         /// <summary>设置浮层的显示状态。</summary>
@@ -393,8 +579,8 @@ namespace ReverseCards.Presentation
         /// <param name="fast">是否加速自动回合。</param>
         public void UpdateSettings(AiDifficulty difficulty, bool fast)
         {
-            Label(difficultyButton).text = difficulty == AiDifficulty.Normal ? "AI：普通（下一局）" : "AI：简单（下一局）";
-            Label(speedButton).text = fast ? "速度：快速" : "速度：正常";
+            Label(difficultyButton).text = difficulty == AiDifficulty.Normal ? PrototypeLocale.Choose("AI：普通（下一局）","AI: Normal (next game)","AI：普通（次の対局）") : PrototypeLocale.Choose("AI：简单（下一局）","AI: Easy (next game)","AI：簡単（次の対局）");
+            Label(speedButton).text = fast ? PrototypeLocale.Choose("速度：快速","Speed: Fast","速度：高速") : PrototypeLocale.Choose("速度：正常","Speed: Normal","速度：通常");
         }
 
         /// <summary>从真人受限观察更新所有可见牌区、合法目标、回合提示和结果。</summary>
@@ -413,10 +599,14 @@ namespace ReverseCards.Presentation
             handScroll.enabled = canAct;
             foreach (PublicPlayerState player in observation.Players)
             {
-                string status = player.Status == PlayerStatus.Eliminated ? "判负 · 已退出" : player.Status == PlayerStatus.Winner ? "胜者" :
-                    $"手牌 {player.HandCount} · 场牌 {player.Field.Count(card => card != null)}/3";
+                int count = player.Field.Count(card => card != null);
+                string status = PrototypeLocale.Text("remaining",player.HandCount+count);
                 bool current = observation.CurrentPlayerId == player.Id;
-                playerAreas[(int)player.Id].Render($"{PlayerLabel(player.Id)}{(current ? " · 当前回合" : "")}\n{status}", current, player.Status == PlayerStatus.Eliminated);
+                playerAreas[(int)player.Id].Render($"{PlayerLabel(player.Id)}\n{status}",current || player.Status == PlayerStatus.Winner,player.Status==PlayerStatus.Eliminated);
+                turnTags[(int)player.Id].text = player.Status==PlayerStatus.Eliminated?PrototypeLocale.Text("eliminated"):player.Status==PlayerStatus.Winner?PrototypeLocale.Text("won"):current?PrototypeLocale.Text(player.Id==PlayerId.Human?"yourTurn":"thinking") : "";
+                turnTags[(int)player.Id].color=Selected;
+                fieldCounts[(int)player.Id].text=$"{count}/3";
+                if(player.Id!=PlayerId.Human){handCounts[(int)player.Id].text=PrototypeLocale.Text("handCount",player.HandCount); for(int i=0;i<7;i++) miniBacks[((int)player.Id-1)*7+i].gameObject.SetActive(i<player.HandCount);}
                 for (int slot = 0; slot < PlayerState.FieldCapacity; slot++)
                 {
                     Card card = player.Field[slot];
@@ -433,26 +623,26 @@ namespace ReverseCards.Presentation
             int activeCount = observation.Players.Count(player => player.Status == PlayerStatus.Active);
             bool ended = observation.Phase == GamePhase.Ended;
             bool eliminated = observation.Players[(int)PlayerId.Human].Status == PlayerStatus.Eliminated;
-            drawLabel.text = $"摸牌堆\n{observation.DrawPileCount}";
-            discardLabel.text = $"弃牌堆\n{observation.DiscardCount}";
+            drawLabel.text = $"{PrototypeLocale.Text("drawPile")} {observation.DrawPileCount}";
+            discardLabel.text = $"{PrototypeLocale.Text("discardPile")} {observation.DiscardCount}";
             orderIndicator.Render(observation.Order);
-            turnLabel.text = ended ? "对局结束" : observation.Phase == GamePhase.AwaitingTurnStart
-                ? $"下一回合 · {PlayerLabel(observation.CurrentPlayerId.Value)}"
-                : $"第 {observation.TurnNumber} 回合 · {PlayerLabel(observation.CurrentPlayerId.Value)}";
+            roundLabel.text=PrototypeLocale.Text("round",Math.Max(1,observation.TurnNumber));
+            turnLabel.text=ended?PrototypeLocale.Text("ended"):observation.CurrentPlayerId==PlayerId.Human?PrototypeLocale.Text("yourTurnPrompt"):PrototypeLocale.Text("otherTurn",PlayerLabel(observation.CurrentPlayerId.Value));
             noticeLabel.text = notice;
-            skipsLabel.text = $"连续跳过 {observation.ConsecutiveSkips}/{Math.Max(0, activeCount - 1)} · 移出 {observation.RemovedCount}";
+            int limit=Math.Max(0,activeCount-1);
+            skipsLabel.text=$"{PrototypeLocale.Text("consecutiveSkips")} {new string('●',Math.Min(observation.ConsecutiveSkips,limit))}{new string('○',Math.Max(0,limit-observation.ConsecutiveSkips))}  {observation.ConsecutiveSkips}/{limit}";
+            removedLabel.text=PrototypeLocale.Text("removed",observation.RemovedCount);
             bool canSkip = canAct && observation.LegalActions.Any(action => action is SkipAction);
-            string hint = ended ? "可重新开局" : eliminated ? "你已判负，剩余玩家继续对局" : !canAct ? "等待其他玩家行动" :
-                handSelection.HasValue ? (deployments.Length != 0 ? "点击绿色场位上阵" : "此手牌暂无合法上阵场位") :
-                fieldSelection.HasValue ? (attacks.Length != 0 ? "点击绿色目标攻击" : "此场牌暂无合法攻击目标") : "选择手牌上阵，或选择场牌攻击";
-            actionPanel.Render(canSkip, canAct && (handSelection.HasValue || fieldSelection.HasValue), canAct && !canSkip ? "禁止跳过" : "跳过回合", hint);
-            logLabel.text = log;
+            string hint = PrototypeLocale.Text(ended?"restartHint":eliminated?"spectatingHint":!canAct?"settling":handSelection.HasValue?(deployments.Length!=0?"deployHint":"noDeploy"):fieldSelection.HasValue?(attacks.Length!=0?"attackHint":"noAttack"):"chooseAction");
+            centerHint.text=hint;
+            actionPanel.Render(canSkip,canAct&&(handSelection.HasValue||fieldSelection.HasValue),canAct&&!canSkip?PrototypeLocale.Choose("禁止跳过","Pass disabled","パス不可"):PrototypeLocale.Text("skip"),PrototypeLocale.Text(canAct?(canSkip?"once":"skipLimit"):eliminated?"spectating":"waiting"));
+            logLabel.text = "•  " + log.Split('\n')[0];
             resultPanel.SetActive(ended);
             if (ended)
             {
                 PublicPlayerState[] winners = observation.Players.Where(player => player.Status == PlayerStatus.Winner).ToArray();
                 bool won = winners.Any(player => player.Id == PlayerId.Human);
-                resultView.Show($"{(won ? "你获胜！" : "你未获胜")}\n{(winners.Length > 1 ? "共同胜利" : "单独胜利")}：{string.Join("、", winners.Select(player => PlayerLabel(player.Id)))}", won);
+                resultView.Show($"{PrototypeLocale.Text(won?(winners.Length>1?"jointVictory":"victory"):"ended")}\n{PrototypeLocale.Text("winners",string.Join(PrototypeLocale.Text("nameSeparator"),winners.Select(player=>PlayerLabel(player.Id))),observation.TurnNumber)}",won);
                 settingsPanel.SetActive(false);
             }
         }
@@ -464,10 +654,11 @@ namespace ReverseCards.Presentation
         private void RenderHand(IReadOnlyList<Card> cards, bool canAct, CardId? selection)
         {
             Card[] ordered = cards.OrderBy(card => card.Rank).ThenBy(card => card.Suit).ThenBy(card => card.Id.Value).ToArray();
-            handLabel.text = $"我的手牌：{ordered.Length} 张 · 正序排列（可横向滚动）";
-            const float width = 94;
+            handLabel.text = PrototypeLocale.Text("myHand"); ownHandCount.text=PrototypeLocale.Text("cardCount",ordered.Length);
+            const float width = 82;
             const float gap = 8;
             handContent.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Max(handScroll.viewport.rect.width, gap + ordered.Length * (width + gap)));
+            float start = Mathf.Max(gap,(handContent.rect.width-ordered.Length*(width+gap)+gap)/2f);
             for (int i = 0; i < ordered.Length; i++)
             {
                 if (i == handButtons.Count)
@@ -481,6 +672,9 @@ namespace ReverseCards.Presentation
                 }
                 Card card = ordered[i];
                 Button button = handButtons[i];
+                var cardRect=(RectTransform)button.transform;
+                cardRect.offsetMin=new Vector2(start+i*(width+gap),5);
+                cardRect.offsetMax=new Vector2(start+i*(width+gap)+width,-5);
                 button.name = $"Hand_{card.Id.Value}";
                 button.gameObject.SetActive(true);
                 button.onClick.RemoveAllListeners();
@@ -517,12 +711,12 @@ namespace ReverseCards.Presentation
         /// <summary>将座位编号转换为玩家可见名称。</summary>
         /// <param name="player">玩家座位编号。</param>
         /// <returns>座位名称。</returns>
-        public static string PlayerLabel(PlayerId player) => player == PlayerId.Human ? "你" : player == PlayerId.Left ? "左侧 AI" : "右侧 AI";
+        public static string PlayerLabel(PlayerId player) => PrototypeLocale.Text(player==PlayerId.Human?"human":player==PlayerId.Left?"left":"right")+(player==PlayerId.Human?"":" · AI");
 
         /// <summary>将牌序转换成文字和大小关系。</summary>
         /// <param name="order">当前游戏牌序。</param>
         /// <returns>用于界面展示的牌序字符串。</returns>
-        public static string OrderLabel(OrderDirection order) => order == OrderDirection.Ascending ? "正序  2 < ... < A" : "反序  2 > ... > A";
+        public static string OrderLabel(OrderDirection order) => PrototypeLocale.Text(order==OrderDirection.Ascending?"ascending":"descending")+(order==OrderDirection.Ascending?"  2 < 3 < … < A":"  2 > 3 > … > A");
 
         /// <summary>将实体牌转换为包含花色和点数的牌面文字。</summary>
         /// <param name="card">公开或真人自己的牌。</param>

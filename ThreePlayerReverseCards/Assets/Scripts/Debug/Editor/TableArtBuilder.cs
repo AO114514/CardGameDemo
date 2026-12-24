@@ -27,10 +27,12 @@ namespace ReverseCards.Debugging
         {
             return Save("Assets/Art/Backgrounds/Table.png", 512, 288, (x, y) =>
             {
-                float center = Mathf.Clamp01(1 - 0.6f * (x * x + y * y));
-                Color color = Color.Lerp(new Color32(22, 45, 66, 255), new Color32(41, 117, 109, 255), center);
-                float pattern = Mathf.Abs(Mathf.Repeat((x + y) * 8, 1) - 0.5f) + Mathf.Abs(Mathf.Repeat((x - y) * 8, 1) - 0.5f);
-                return Color.Lerp(color, new Color32(114, 185, 158, 255), pattern < 0.045f ? 0.16f : 0);
+                float distance = Mathf.Clamp01(Mathf.Sqrt(x*x*.55f+(y-.44f)*(y-.44f)*.38f));
+                Color color = Color.Lerp(new Color32(46,120,109,255),new Color32(32,76,87,255),distance);
+                float edge=Mathf.Max(Mathf.Abs(x),Mathf.Abs(y));
+                if(edge>.955f&&edge<.966f&&Mathf.Repeat((Mathf.Abs(x)>.955f?y:x)*18,1)<.52f)
+                    color=Color.Lerp(color,new Color32(178,210,180,255),.26f);
+                return color;
             });
         }
 
@@ -42,12 +44,32 @@ namespace ReverseCards.Debugging
             {
                 float edge = Mathf.Max(Mathf.Abs(x), Mathf.Abs(y));
                 if (Mathf.Sqrt(Mathf.Pow(Mathf.Max(Mathf.Abs(x) - 0.81f, 0), 2) + Mathf.Pow(Mathf.Max(Mathf.Abs(y) - 0.86f, 0), 2)) > 0.15f) return Color.clear;
-                if (edge > 0.88f) return new Color32(255, 211, 112, 255);
-                if (edge > 0.79f) return new Color32(73, 48, 117, 255);
-                float diamond = Mathf.Abs(x) + Mathf.Abs(y) * 0.75f;
-                if (diamond < 0.35f) return new Color32(255, 211, 112, 255);
-                float stripe = Mathf.Abs(Mathf.Repeat((x + y) * 3.5f, 1) - 0.5f);
-                return stripe < 0.08f ? new Color32(137, 108, 192, 255) : new Color32(105, 80, 163, 255);
+                if (edge > 0.88f || (edge>.74f && edge<.78f)) return new Color32(245,219,164,255);
+                if (Mathf.Sqrt(Mathf.Abs(x)/.58f)+Mathf.Sqrt(Mathf.Abs(y)/.58f)<1) return new Color32(255,227,161,255);
+                return Mathf.Repeat((x+y)*4,1)<.5f ? new Color32(128,113,184,255) : new Color32(118,101,173,255);
+            });
+        }
+
+        /// <summary>制作网页原型的半透明虚线空场位。</summary><returns>空位精灵。</returns>
+        public static Sprite EmptySlot()
+        {
+            return Save("Assets/Art/Cards/EmptySlot.png",82,114,(x,y)=>
+            {
+                float edge=Mathf.Max(Mathf.Abs(x),Mathf.Abs(y));
+                float dx=Mathf.Max(Mathf.Abs(x)-.77f,0),dy=Mathf.Max(Mathf.Abs(y)-.82f,0);
+                if(Mathf.Sqrt(dx*dx+dy*dy)>.20f)return Color.clear;
+                if(edge>.88f&&Mathf.Repeat((Mathf.Abs(x)>.88f?y:x)*9,1)<.63f)return new Color32(140,179,170,140);
+                return new Color32(22,63,75,99);
+            });
+        }
+
+        /// <summary>绘制与原型语言入口一致的地球仪轮廓。</summary><returns>透明背景的地球仪精灵。</returns>
+        public static Sprite Globe()
+        {
+            return Save("Assets/Art/UI/Globe.png",64,64,(x,y)=>
+            {
+                float circle=Mathf.Sqrt(x*x+y*y),meridian=Mathf.Sqrt(x*x/.28f+y*y);
+                return (Mathf.Abs(circle-.78f)<.045f||Mathf.Abs(meridian-.78f)<.04f||Mathf.Abs(y)<.04f&&Mathf.Abs(x)<.78f)?Color.white:Color.clear;
             });
         }
 

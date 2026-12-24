@@ -5,14 +5,16 @@ namespace ReverseCards.Presentation
 {
     internal static class GreyboxLayout
     {
-        public static readonly Color Backdrop = new Color32(31, 27, 54, 255);
-        public static readonly Color Panel = new Color32(32, 63, 82, 255);
-        public static readonly Color Slot = new Color32(64, 88, 108, 255);
-        public static readonly Color Paper = new Color32(255, 246, 225, 255);
-        public static readonly Color Ink = new Color32(35, 33, 57, 255);
-        public static readonly Color Red = new Color32(192, 49, 76, 255);
-        public static readonly Color Highlight = new Color32(160, 238, 177, 255);
-        public static readonly Color Selected = new Color32(255, 211, 112, 255);
+        public static readonly Color Backdrop = new Color32(38, 30, 67, 255);
+        public static readonly Color Panel = new Color32(26, 61, 75, 255);
+        public static readonly Color Slot = new Color32(22, 63, 75, 255);
+        public static readonly Color Paper = new Color32(255, 249, 236, 255);
+        public static readonly Color Ink = new Color32(40, 50, 71, 255);
+        public static readonly Color Red = new Color32(200, 64, 84, 255);
+        public static readonly Color Highlight = new Color32(168, 255, 144, 255);
+        public static readonly Color Selected = new Color32(255, 214, 124, 255);
+        public static readonly Color Attack = new Color32(255, 178, 95, 255);
+        public static readonly Color Selection = new Color32(117, 228, 255, 255);
         internal static Sprite RoundedSprite { get; set; }
 
         /// <summary>创建使用相对锚点和内边距的矩形界面区域。</summary>
@@ -81,7 +83,7 @@ namespace ReverseCards.Presentation
         /// <returns>绑定点击和更新状态的按钮组件。</returns>
         public static Button Button(RectTransform rect, Font font, string value, int size)
         {
-            Image image = Background(rect, Slot);
+            Image image = Background(rect, new Color32(82, 70, 107, 255));
             image.raycastTarget = true;
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;

@@ -51,13 +51,15 @@ namespace ReverseCards.Debugging
             Sprite rounded = TableArtBuilder.Rounded();
             Sprite table = TableArtBuilder.Table();
             Sprite back = TableArtBuilder.CardBack();
+            Sprite empty = TableArtBuilder.EmptySlot();
             Sprite[] suits = TableArtBuilder.Suits();
             Sprite[] avatars = TableArtBuilder.Avatars();
             view.Configure(font, rounded, table, back, avatars, null, null);
-            GameObject card = CreateCardPrefab(font, rounded, back, suits, false);
-            GameObject field = CreateCardPrefab(font, rounded, back, suits, true);
+            GameObject card = CreateCardPrefab(font, rounded, back, suits, empty, false);
+            GameObject field = CreateCardPrefab(font, rounded, back, suits, empty, true);
             view.Configure(font, rounded, table, back, avatars, card, field);
             view.BuildLayout((prefab, parent) => (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent));
+            view.ConfigureGlobe(TableArtBuilder.Globe());
             Transform tableRoot = canvasObject.transform.Find("Table");
             Connect(tableRoot.Find("Player_Human/ActionPanel"), "Assets/Prefabs/UI/ActionPanel.prefab");
             Connect(tableRoot.Find("Center/OrderIndicator"), "Assets/Prefabs/UI/OrderIndicator.prefab");
@@ -80,13 +82,13 @@ namespace ReverseCards.Debugging
 
         /// <summary>保存通用卡牌或带场位组件的预制件，统一使用同一套牌面资源。</summary>
         /// <param name="font">牌面字体。</param><param name="face">正面底图。</param><param name="back">卡背底图。</param>
-        /// <param name="suits">图标数组。</param><param name="field">是否生成场位。</param>
+        /// <param name="suits">图标数组。</param><param name="empty">空位精灵。</param><param name="field">是否生成场位。</param>
         /// <returns>已保存的预制件资源。</returns>
-        private static GameObject CreateCardPrefab(Font font, Sprite face, Sprite back, Sprite[] suits, bool field)
+        private static GameObject CreateCardPrefab(Font font, Sprite face, Sprite back, Sprite[] suits, Sprite empty, bool field)
         {
             string name = field ? "FieldSlot" : "CardView";
             var instance = new GameObject(name, typeof(RectTransform), typeof(CardView));
-            instance.GetComponent<CardView>().Configure(font, face, back, suits);
+            instance.GetComponent<CardView>().Configure(font, face, back, suits, empty);
             if (field) instance.AddComponent<FieldSlot>();
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(instance, $"Assets/Prefabs/Cards/{name}.prefab");
             UnityEngine.Object.DestroyImmediate(instance);

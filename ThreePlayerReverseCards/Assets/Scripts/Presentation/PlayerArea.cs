@@ -22,7 +22,11 @@ namespace ReverseCards.Presentation
         /// <param name="eliminated">是否已经判负。</param>
         public void Render(string value, bool current, bool eliminated)
         {
-            panel.color = current ? new Color32(58, 105, 108, 255) : GreyboxLayout.Panel;
+            panel.color = gameObject.name=="Player_Human" ? new Color32(32,56,75,255) : GreyboxLayout.Panel;
+            var outline = panel.GetComponent<Outline>();
+            if(outline==null)outline=panel.gameObject.AddComponent<Outline>();
+            outline.effectColor=current?GreyboxLayout.Selected:new Color32(83,123,131,255); outline.effectDistance=new Vector2(3,-3);
+            var group=GetComponent<CanvasGroup>(); if(group==null)group=gameObject.AddComponent<CanvasGroup>(); group.alpha=eliminated ? .56f : 1f;
             avatar.color = eliminated ? new Color(0.45f, 0.45f, 0.45f) : Color.white;
             status.text = value;
         }
