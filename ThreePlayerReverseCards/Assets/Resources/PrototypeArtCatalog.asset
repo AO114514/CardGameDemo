@@ -127,10 +127,6 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 638de9e86ca0678e67af1d17ef4a994c, type: 3}
   - key: Cards/joker
     sprite: {fileID: 21300000, guid: 233b2442aa3caf161eff41db5ad11142, type: 3}
-  - key: Cards/front_blank
-    sprite: {fileID: 21300000, guid: ef9b88636fa66993ff164a0db9ecd16b, type: 3}
-  - key: Cards/joker_blank
-    sprite: {fileID: 21300000, guid: 0b86dd8b72aa040b28e7c86e6d3a1ad0, type: 3}
   - key: Cards/back
     sprite: {fileID: 21300000, guid: 7e1679fa08513d5dc9300b915268ec3e, type: 3}
   - key: Cards/mini_back

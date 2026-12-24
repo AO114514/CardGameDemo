@@ -20,8 +20,6 @@ for(const [suit,letter,color] of [['♠','spades','black'],['♣','clubs','black
   add(`Symbols/${letter}`,`<span class="card ${color}" style="background:transparent;border:0;box-shadow:none"><span class="pip">${suit}</span></span>`,96,96,'.card:after{display:none}');
 }
 add('Cards/joker','<span class="card joker"><span class="corner">JOKER</span><span class="pip">✦</span><span class="corner bottom">JOKER</span></span>',96,132);
-add('Cards/front_blank','<span class="card"></span>',96,132);
-add('Cards/joker_blank','<span class="card joker"></span>',96,132);
 add('Cards/back','<span class="card back"><span class="pip">✦</span></span>',96,132);
 add('Cards/mini_back','<span class="mini-back" style="display:block;margin:0"></span>',36,44);
 add('Symbols/joker','<span class="card joker" style="background:transparent;border:0;box-shadow:none"><span class="pip">✦</span></span>',96,96,'.card:after{display:none}');
@@ -65,11 +63,18 @@ async function main(){
   await call('Emulation.setDefaultBackgroundColorOverride',{color:{r:0,g:0,b:0,a:0}});
   const manifest=[];
   for(const a of assets){
+    const filename=path.join(output,a.name+'.png');
+    // 保留已接入的第三方牌面和卡背，避免重新导出界面时覆盖授权素材。
+    if(/^Cards\/(spades|clubs|hearts|diamonds)_/.test(a.name)||a.name==='Cards/back'||a.name==='Cards/mini_back'){
+      const png=fs.readFileSync(filename);
+      manifest.push({file:a.name+'.png',width:png.readUInt32BE(16),height:png.readUInt32BE(20)});
+      continue;
+    }
     const markup=`<!doctype html><meta charset="utf-8"><style>${css}\nhtml,body{margin:0;background:transparent!important;min-height:0}*{animation:none!important;transition:none!important}#capture{width:${a.w}px;height:${a.h}px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;--card-w:82px;--card-h:114px}${a.extra}</style><div id="capture">${a.html}</div>`;
     await call('Runtime.evaluate',{expression:`document.open();document.write(${JSON.stringify(markup)});document.close();`,awaitPromise:true});
     await call('Runtime.evaluate',{expression:'document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))',awaitPromise:true});
     const result=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width:a.w,height:a.h,scale:1}});
-    const filename=path.join(output,a.name+'.png');fs.mkdirSync(path.dirname(filename),{recursive:true});fs.writeFileSync(filename,Buffer.from(result.data,'base64'));
+    fs.mkdirSync(path.dirname(filename),{recursive:true});fs.writeFileSync(filename,Buffer.from(result.data,'base64'));
     manifest.push({file:a.name+'.png',width:a.w*2,height:a.h*2});
   }
   fs.writeFileSync(path.join(output,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');

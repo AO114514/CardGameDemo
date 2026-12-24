@@ -155,7 +155,7 @@ namespace ReverseCards.PlayMode.Tests
         {
             const string root = "Assets/Art/PrototypeExtracted";
             string[] ids = UnityEditor.AssetDatabase.FindAssets("t:Texture2D", new[] { root });
-            Assert.That(ids.Length, Is.EqualTo(88));
+            Assert.That(ids.Length, Is.EqualTo(86));
             foreach (string id in ids)
             {
                 string path = UnityEditor.AssetDatabase.GUIDToAssetPath(id);
