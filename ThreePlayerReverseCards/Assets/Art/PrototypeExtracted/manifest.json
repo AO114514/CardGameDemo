@@ -1,0 +1,442 @@
+[
+  {
+    "file": "Cards/spades_2.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/spades_3.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/spades_4.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/spades_5.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/spades_6.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/spades_7.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/spades_8.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/spades_9.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/spades_10.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/spades_J.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/spades_Q.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/spades_K.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/spades_A.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Symbols/spades.png",
+    "width": 192,
+    "height": 192
+  },
+  {
+    "file": "Cards/clubs_2.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/clubs_3.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/clubs_4.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/clubs_5.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/clubs_6.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/clubs_7.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/clubs_8.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/clubs_9.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/clubs_10.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/clubs_J.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/clubs_Q.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/clubs_K.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/clubs_A.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Symbols/clubs.png",
+    "width": 192,
+    "height": 192
+  },
+  {
+    "file": "Cards/hearts_2.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/hearts_3.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/hearts_4.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/hearts_5.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/hearts_6.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/hearts_7.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/hearts_8.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/hearts_9.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/hearts_10.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/hearts_J.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/hearts_Q.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/hearts_K.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/hearts_A.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Symbols/hearts.png",
+    "width": 192,
+    "height": 192
+  },
+  {
+    "file": "Cards/diamonds_2.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/diamonds_3.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/diamonds_4.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/diamonds_5.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/diamonds_6.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/diamonds_7.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/diamonds_8.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/diamonds_9.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/diamonds_10.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/diamonds_J.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/diamonds_Q.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/diamonds_K.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/diamonds_A.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Symbols/diamonds.png",
+    "width": 192,
+    "height": 192
+  },
+  {
+    "file": "Cards/joker.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/front_blank.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/joker_blank.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/back.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "Cards/mini_back.png",
+    "width": 72,
+    "height": 88
+  },
+  {
+    "file": "Symbols/joker.png",
+    "width": 192,
+    "height": 192
+  },
+  {
+    "file": "Avatars/cat.png",
+    "width": 150,
+    "height": 150
+  },
+  {
+    "file": "Avatars/fox.png",
+    "width": 150,
+    "height": 150
+  },
+  {
+    "file": "Avatars/bear.png",
+    "width": 150,
+    "height": 150
+  },
+  {
+    "file": "UI/brand.png",
+    "width": 180,
+    "height": 180
+  },
+  {
+    "file": "UI/globe.png",
+    "width": 96,
+    "height": 96
+  },
+  {
+    "file": "UI/slot_empty.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "UI/slot_deploy.png",
+    "width": 240,
+    "height": 312
+  },
+  {
+    "file": "UI/slot_attack.png",
+    "width": 240,
+    "height": 312
+  },
+  {
+    "file": "UI/slot_selected.png",
+    "width": 240,
+    "height": 312
+  },
+  {
+    "file": "UI/button_plain.png",
+    "width": 320,
+    "height": 136
+  },
+  {
+    "file": "UI/button_primary.png",
+    "width": 320,
+    "height": 136
+  },
+  {
+    "file": "UI/button_disabled.png",
+    "width": 320,
+    "height": 136
+  },
+  {
+    "file": "UI/player_panel.png",
+    "width": 660,
+    "height": 436
+  },
+  {
+    "file": "UI/player_active.png",
+    "width": 680,
+    "height": 456
+  },
+  {
+    "file": "UI/order_normal.png",
+    "width": 700,
+    "height": 168
+  },
+  {
+    "file": "UI/order_reversed.png",
+    "width": 700,
+    "height": 168
+  },
+  {
+    "file": "UI/turn_tag.png",
+    "width": 216,
+    "height": 100
+  },
+  {
+    "file": "UI/skip_dot.png",
+    "width": 52,
+    "height": 52
+  },
+  {
+    "file": "UI/skip_dot_filled.png",
+    "width": 52,
+    "height": 52
+  },
+  {
+    "file": "UI/legend_deploy.png",
+    "width": 72,
+    "height": 52
+  },
+  {
+    "file": "UI/legend_attack.png",
+    "width": 72,
+    "height": 52
+  },
+  {
+    "file": "UI/dialog.png",
+    "width": 860,
+    "height": 580
+  },
+  {
+    "file": "UI/discard_empty.png",
+    "width": 192,
+    "height": 264
+  },
+  {
+    "file": "UI/impact.png",
+    "width": 300,
+    "height": 300
+  },
+  {
+    "file": "Backgrounds/table.png",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "Backgrounds/shell.png",
+    "width": 1600,
+    "height": 900
+  }
+]
