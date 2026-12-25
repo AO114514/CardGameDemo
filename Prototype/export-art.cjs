@@ -64,8 +64,8 @@ async function main(){
   const manifest=[];
   for(const a of assets){
     const filename=path.join(output,a.name+'.png');
-    // 保留已接入的第三方牌面和卡背，避免重新导出界面时覆盖授权素材。
-    if(/^Cards\/(spades|clubs|hearts|diamonds)_/.test(a.name)||a.name==='Cards/back'||a.name==='Cards/mini_back'){
+    // 保留已接入的第三方普通牌和 Joker，避免重新导出界面时覆盖素材。
+    if(/^Cards\/(spades|clubs|hearts|diamonds)_/.test(a.name)||a.name==='Cards/joker'){
       const png=fs.readFileSync(filename);
       manifest.push({file:a.name+'.png',width:png.readUInt32BE(16),height:png.readUInt32BE(20)});
       continue;

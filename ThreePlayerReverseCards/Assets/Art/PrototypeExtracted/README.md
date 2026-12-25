@@ -1,8 +1,8 @@
 # Prototype 美术拆分资源
 
-界面、图标和 Joker 由 `Prototype/export-art.cjs` 基于仓库原型渲染。52 张普通牌与卡背来自 [Playing-cards-assets](https://github.com/safe-acid/Playing-cards-assets)，采用 CC0 1.0 授权。现有 Unity 场景和玩法说明通过 `Assets/Resources/PrototypeArtCatalog.asset` 引用这些精灵。
+界面、图标和卡背由 `Prototype/export-art.cjs` 基于仓库原型渲染。52 张普通牌与通用 Joker 来自用户提供的 `a684f-main.zip`。现有 Unity 场景和玩法说明通过 `Assets/Resources/PrototypeArtCatalog.asset` 引用这些精灵。
 
-上游版本为 `ae925833a28f587ec6abed561822889eb044a18c`，使用 254 × 354 PNG、深蓝色 backdesign_3 卡背；导入时更名并保留透明边距，小卡背按比例缩放。上游没有 Joker，继续使用本项目原有共用 Joker。完整许可证和来源声明位于 `Assets/StreamingAssets/ThirdPartyNotices/PlayingCards-CC0.txt` 与 `PlayingCards-NOTICE.txt`。未导入 AI、EPS 或 Timeless 字体。重新导出时会保留这些第三方 PNG。
+原始 PNG 尺寸为 500 × 726，导入时更名并按比例缩放到带透明边距的 298 × 410 画布。两张实体 Joker 共用包内 black_joker 图案。压缩包没有卡背，恢复本项目原有卡背及小卡背。随包提供的 MIT 许可证及来源声明位于 `Assets/StreamingAssets/ThirdPartyNotices/PlayingCards-MIT.txt` 与 `PlayingCards-NOTICE.txt`。原许可证版权年份及姓名仍为占位符，需确认权利来源后公开发布。重新导出时会保留这些普通牌和 Joker PNG。
 
 | 类别 | PNG 数量 | 内容 |
 |---|---:|---|

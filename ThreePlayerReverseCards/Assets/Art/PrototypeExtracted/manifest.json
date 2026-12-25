@@ -281,13 +281,13 @@
   },
   {
     "file": "Cards/joker.png",
-    "width": 192,
-    "height": 264
+    "width": 298,
+    "height": 410
   },
   {
     "file": "Cards/back.png",
-    "width": 298,
-    "height": 410
+    "width": 192,
+    "height": 264
   },
   {
     "file": "Cards/mini_back.png",

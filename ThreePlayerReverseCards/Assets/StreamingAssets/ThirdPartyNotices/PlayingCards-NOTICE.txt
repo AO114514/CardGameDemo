@@ -1,17 +1,16 @@
 Playing cards artwork
 
-Source: https://github.com/safe-acid/Playing-cards-assets
-Revision: ae925833a28f587ec6abed561822889eb044a18c
-License: CC0 1.0 Universal (see PlayingCards-CC0.txt)
+Source: user-provided archive a684f-main.zip
+Archive SHA-256: 9d2358f50061ee0a4c0fc83d6c8bb91bf54bc9dcc8f054ac2f1f06916fce8606
+Source README: 54 PNG playing cards, 500 x 726 pixels.
+Supplied license: MIT (PlayingCards-MIT.txt).
+The supplied copyright notice contains unfilled [year] and [fullname]
+placeholders. The original text is preserved; authorship and license
+provenance should be confirmed before public or commercial distribution.
 
-Imported assets: 52 conventional card faces and backdesign_3.png
-from Playing Cards/PNG Cards/Cards 254x354px.
-
-Changes: converted rank_suit filenames to suit_rank, handled the
-A__hearts filename, added transparent margins for the existing card
-highlight layout, and resized the same back design for mini card backs.
-
-The upstream pack contains no Joker face. The game's existing Joker
-artwork, suit icons, UI and other prototype graphics are separate assets.
-No upstream editable AI/EPS files or standalone Timeless font are shipped.
-CC0 applies to the rights held by the original artwork creator.
+Imported: 52 conventional faces and black_joker.png.
+Changes: renamed assets to match existing keys, rescaled to 244 x 354
+pixels within a 298 x 410 transparent canvas for the card highlight.
+The two physical Jokers share the black Joker artwork under Rule V1.1.
+The red Joker is not imported. The archive contains no card back
+so the game's original full and miniature backs are restored.
